@@ -395,7 +395,7 @@
 .center-log{font-size:clamp(12px,1.75cqw,17px)}
 .tile.owned .houses-badge{font-size:.92em}
 @media(min-width:1101px){.game-layout{grid-template-columns:clamp(185px,16vw,230px) minmax(0,1fr) clamp(215px,18vw,270px)}}
-</style>
+#net{overflow-wrap:anywhere}.room-code{flex-wrap:wrap} #copyLink:disabled{opacity:.5;cursor:wait}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -474,35 +474,79 @@ function connectRoom(code,host){
    const lost=()=>{if(links.get(c.peer)===c)drop(c.peer)};
    c.on('close',lost); c.on('error',lost);
  }
+ let attempts=0, timer, retry, registered=false;
+ function hostStatus(ok,message){
+   registered=ok;
+   update(message);
+   const button=document.getElementById('copyLink');
+   if(button && room===api)button.disabled=!ok;
+ }
+ function recover(reason){
+   if(closed || retry || !host)return;
+   clearTimeout(timer);
+   const wait=Math.min(15000,1000*2**Math.min(attempts,4));
+   hostStatus(false,'Хост вне сети ('+reason+'). Повтор через '+wait/1000+' с. Код сохранён.');
+   retry=setTimeout(()=>{retry=null;online()},wait);
+ }
  function online(){
    if(closed || (!host && links.size))return;
-   peer=new Peer(selfId);
-   peer.on('open',()=>{
-     if(host)update('Комната доступна онлайн');
-     else bind(peer.connect(target,{reliable:true}));
-   });
-   peer.on('connection',c=>host?bind(c):c.close());
-   peer.on('disconnected',()=>{if(!closed && host)update('Сервер недоступен · вход только в этом браузере')});
-   peer.on('error',e=>{
-     if(closed)return;
-     if(host) update('Вход по коду только в этом браузере · нет связи с сервером');
-     else if(!links.size){
-       resetToHome();showError(e.type==='peer-unavailable'?'Комната не найдена. Проверьте код и подключение хоста':'Нет связи с сервером комнат');
+   attempts++;
+   if(host){
+     hostStatus(false, 'Регистрация комнаты · попытка '+attempts);
+     timer=setTimeout(()=>{if(!closed && !registered){peer?.disconnect();recover('тайм-аут')}},8500);
+     if(peer && !peer.destroyed && peer.disconnected){
+       try{peer.reconnect();return}catch{recover('network');return}
+     }
+   }
+   const current=peer=new Peer(selfId);
+   let failed=false;
+   function fail(reason){
+     if(closed || current!==peer)return;
+     if(host){
+       if(registered && ['webrtc','peer-unavailable'].includes(reason))return;
+       recover(reason);return;
+     }
+     if(failed || links.size)return;
+     failed=true;clearTimeout(timer);
+     current.destroy();
+     if(attempts<3){
+       update('Хост пока недоступен · попытка '+(attempts+1)+'/3 ('+reason+')');
+       retry=setTimeout(online,1500*attempts);return;
+     }
+     resetToHome();
+     showError(reason==='peer-unavailable'?'Комната '+code+' не найдена. Попросите хоста сверить код и статус «Комната доступна онлайн».':reason==='webrtc'?'Нет прямой связи с хостом (WebRTC). Попробуйте другую сеть.':'Нет связи с 0.peerjs.com ('+reason+'). Попробуйте другую сеть.');
+   }
+   if(!host)timer=setTimeout(()=>fail('timeout'),6500);
+   current.on('open',()=>{
+     if(failed || closed || peer!==current)return;
+     clearTimeout(timer);clearTimeout(retry);retry=null;
+     if(host){
+       attempts=0;
+       hostStatus(true,'Комната доступна онлайн');
+     }else{
+       update('Сервер доступен · соединяемся с хостом…');
+       const connection=current.connect(target,{reliable:true});
+       if(!connection)return fail('webrtc');
+       bind(connection);
+       timer=setTimeout(()=>fail('webrtc'),9500);
      }
    });
+   current.on('connection',c=>host?bind(c):c.close());
+   current.on('disconnected',()=>fail('network'));
+   current.on('error',e=>fail(e.type));
  }
  function leave(){
    if(closed)return;
-   closed=true;
+   closed=true;clearTimeout(timer);clearTimeout(retry);
    removeEventListener('pagehide',leave);
    for(const [id,c] of links)if(!c)local.postMessage({id:selfId,to:id,data:{type:'bye'}});
    local.close();peer?.destroy();links.clear();
  }
- const api={selfId,leave,get status(){return status},makeAction:()=>[send,f=>receive=f],onPeerLeave:f=>left=f,getPeers:()=>Object.fromEntries(links)};
+ const api={selfId,leave,get registered(){return registered},get status(){return status},makeAction:()=>[send,f=>receive=f],onPeerLeave:f=>left=f,getPeers:()=>Object.fromEntries(links)};
  addEventListener('pagehide',leave);
  if(!host)local.postMessage({id:selfId,to:target,data:{type:'probe'}});
  setTimeout(online,host?0:350);
- setTimeout(()=>{if(!closed && host && !peer?.open)update('Вход пока доступен только в этом браузере')},9000);
+
  return api;
 }
 
@@ -645,7 +689,7 @@ function showError(text) {
   const t = document.createElement('div');
   t.className = 'toast'; t.textContent = text;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 3200);
+  setTimeout(() => t.remove(), 9000);
 }
 function touchDeadline(G, sec = 60) { G.deadline = Date.now() + sec * 1000; }
 function getDiceSig(G) {
@@ -1558,9 +1602,16 @@ function applyAction(G, pid, action) {
 }
 
 /* ==================== СЕТЬ (TRYSTERO) ==================== */
+function syncRoomURL(code){
+  if(!/^https?:$/.test(location.protocol))return;
+  const url=new URL(location.href);
+  if(code)url.searchParams.set('room',code);
+  else url.searchParams.delete('room');
+  history.replaceState(null,'',url);
+}
 function startAsHost(name, avatar) {
   const code = genCode();
-  room = connectRoom(code,true);
+  room = connectRoom(code,true); syncRoomURL(code);
   state.isHost = true;
   state.roomCode = code;
   state.myId = room.selfId;
@@ -1681,17 +1732,17 @@ function joinAsGuest(code, name, avatar) {
       clearInterval(joinInterval);
       try { room?.leave(); } catch {}
       room = null;
-      showError('Не удалось подключиться к комнате');
+      showError('Хост не ответил на запрос входа');
       resetToHome();
     }
-  }, 15000);
+  }, 55000);
 
   get((raw, peerId) => {
     const msg = raw;
     if(room!==session || (joined && peerId!==hostId) || (!joined && !['welcome','error'].includes(msg.type)))return;
     if (msg.type === 'welcome') {
       if(joined)return;
-      joined = true; hostId = peerId;
+      joined = true; hostId = peerId; syncRoomURL(code);
       clearInterval(joinInterval);
       state.G = msg.G; state.myId = msg.playerId;
       state.screen = 'lobby';
@@ -1792,6 +1843,7 @@ function clearGameAnimations() {
 }
 
 function resetToHome() {
+  syncRoomURL(null);
   clearInterval(joinInterval);
   clearInterval(hostTicker);
   clearGameAnimations();
@@ -1887,7 +1939,7 @@ function renderLobby() {
     <p id="net">${state.isHost?room.status:state.G?"Связь с хостом установлена":room.status}</p><div class="room-code">
       <span class="muted">Код комнаты:</span>
       <span class="code">${esc(state.roomCode || '…')}</span>
-      <button class="ghost" id="copyLink">${location.protocol==='file:'?'Копировать код':'Копировать ссылку'}</button>
+      <button class="ghost" id="copyLink" ${(state.isHost?!room.registered:!state.G)?"disabled":""}>${location.protocol==='file:'?'Копировать код':'Копировать ссылку'}</button>
       ${state.isHost ? `<label style="margin-left:auto;font-size:12px;display:flex;align-items:center;gap:6px">
         <input type="checkbox" id="lobbyVar" ${state.variationJackpot?'checked':''} style="width:auto"> Джекпот на парковке
       </label>` : ''}
