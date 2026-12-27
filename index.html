@@ -6,120 +6,277 @@
 <title>Монополия Онлайн</title>
 <style>
   :root {
-    --bg: #f5f0e1; --bg-alt: #ede3c8; --panel: #fffdf5; --text: #1a1a1a;
-    --muted: #6b6354; --green: #00703c; --red: #c8102e; --gold: #c8a84b;
-    --border: #2a2a2a; --shadow: 4px 4px 0 var(--border);
+    --bg: #0b1220;
+    --bg2: #111a2e;
+    --panel: #16213a;
+    --panel2: #1c2a47;
+    --border: #2d3f63;
+    --text: #e6edf7;
+    --muted: #8ea0bd;
+    --green: #22c55e;
+    --green-d: #15803d;
+    --gold: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --shadow: 0 8px 24px rgba(0,0,0,.45);
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
-  h1, h2, h3 { font-family: Georgia, serif; margin: 0 0 10px; }
-  h1 { font-size: 28px; } h2 { font-size: 18px; } h3 { font-size: 15px; }
+  body {
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(1200px 800px at 20% 10%, #17233d 0%, var(--bg) 60%);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  h1, h2, h3 { margin: 0 0 10px; font-weight: 800; letter-spacing: -.02em; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 18px; }
   .muted { color: var(--muted); font-size: 13px; }
-  .center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .card { background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 24px; max-width: 480px; width: 100%; box-shadow: 6px 6px 0 var(--border); }
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
-  input, select { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 15px; font-family: inherit; background: #fff; }
-  input:focus, select:focus { outline: none; border-color: var(--green); }
-  .avatars { display: flex; gap: 6px; flex-wrap: wrap; }
-  .avatar { width: 40px; height: 40px; border: 2px solid var(--border); border-radius: 8px; background: #fff; font-size: 20px; cursor: pointer; }
-  .avatar.selected { background: var(--gold); border-color: var(--green); }
-  .tabs { display: flex; gap: 8px; margin: 16px 0; }
-  .tabs button { flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-family: inherit; font-size: 14px; }
-  .tabs button.active { background: var(--gold); font-weight: 600; }
-  button.primary { width: 100%; padding: 12px; background: var(--green); color: #fff; border: 2px solid var(--border); border-radius: 8px; font-size: 15px; font-family: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 3px 0 var(--border); }
-  button.primary:disabled { opacity: .5; cursor: not-allowed; }
-  button.ghost { padding: 8px 14px; background: #fff; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; }
-  button.ghost:hover { background: var(--bg-alt); }
-  button.ghost.danger { color: var(--red); }
-  button.sm { padding: 4px 8px; font-size: 12px; border-width: 1px; }
+  button { font-family: inherit; }
+  button.primary {
+    background: linear-gradient(180deg, #2dd4bf, #0d9488);
+    color: #04201c; border: none; border-radius: 10px; padding: 11px 16px;
+    font-weight: 800; cursor: pointer; box-shadow: 0 4px 14px rgba(13,148,136,.35);
+    transition: transform .1s, filter .15s;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  button.primary:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.5); }
+  button.ghost {
+    background: rgba(255,255,255,.06); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px;
+    cursor: pointer; font-weight: 600; font-size: 13px; transition: background .15s;
+  }
+  button.ghost:hover { background: rgba(255,255,255,.12); }
+  button.ghost.danger { color: #fca5a5; border-color: rgba(239,68,68,.4); }
+  button.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0d1628; color: var(--text);
+    font-size: 14px; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
 
-  /* Лобби */
-  .lobby { min-height: 100vh; padding: 20px; max-width: 1100px; margin: 0 auto; }
-  .room-code { display: flex; align-items: center; gap: 10px; background: var(--panel); padding: 10px 14px; border: 2px solid var(--border); border-radius: 8px; margin: 8px 0 16px; flex-wrap: wrap; }
-  .room-code .code { font-family: monospace; font-size: 20px; font-weight: bold; letter-spacing: .25em; color: var(--green); }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  /* ===== Home / Lobby ===== */
+  .center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card {
+    background: linear-gradient(180deg, var(--panel), var(--bg2));
+    border: 1px solid var(--border); border-radius: 18px; padding: 28px;
+    max-width: 480px; width: 100%; box-shadow: var(--shadow);
+  }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+  .avatars { display: flex; gap: 8px; flex-wrap: wrap; }
+  .avatar-btn {
+    width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border);
+    background: #0d1628; font-size: 22px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; transition: transform .1s, border-color .15s;
+  }
+  .avatar-btn:hover { transform: translateY(-2px); }
+  .avatar-btn.selected { background: #1e3a5f; border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,.35); }
+  .tabs { display: flex; gap: 8px; margin: 16px 0; background: #0d1628; padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+  .tabs button { flex: 1; padding: 9px; border: none; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 700; font-size: 13px; }
+  .tabs button.active { background: #1e3a5f; color: #fff; }
+
+  /* ===== Lobby ===== */
+  .lobby { min-height: 100vh; padding: 24px; max-width: 1100px; margin: 0 auto; }
+  .room-code {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 16px; margin: 10px 0 20px; box-shadow: var(--shadow);
+  }
+  .room-code .code { font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; letter-spacing: .28em; color: #38bdf8; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
-  .panel { background: var(--panel); border: 2px solid var(--border); border-radius: 10px; padding: 14px; box-shadow: var(--shadow); }
-  .players { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
-  .players li { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
-  .players li.offline { opacity: .5; }
-  .avatar-mini { font-size: 20px; }
-  .name { flex: 1; font-weight: 600; }
-  .badge { font-size: 10px; text-transform: uppercase; padding: 2px 6px; border-radius: 10px; background: var(--bg-alt); color: var(--muted); }
-  .badge.ok { background: var(--green); color: #fff; }
-  .badge.warn { background: var(--red); color: #fff; }
-  .chat { height: 220px; overflow-y: auto; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 8px; font-size: 13px; }
-  .chat-msg { margin-bottom: 6px; }
-  .chat-form { display: flex; gap: 6px; }
-  .chat-form button { width: 38px; border: 2px solid var(--border); border-radius: 8px; background: var(--gold); cursor: pointer; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+  .players { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; }
+  .players li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: #0d1628; border: 1px solid var(--border); }
+  .players li.offline { opacity: .45; }
+  .avatar-mini { font-size: 22px; }
+  .name { flex: 1; font-weight: 700; }
+  .badge { font-size: 10px; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: #243452; color: var(--muted); font-weight: 800; }
+  .badge.ok { background: rgba(34,197,94,.2); color: #4ade80; }
+  .badge.warn { background: rgba(239,68,68,.2); color: #fca5a5; }
 
-  /* Игровой экран */
-  .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; padding: 12px; height: 100vh; max-width: 1500px; margin: 0 auto; }
-  @media (max-width: 1050px) { .game-layout { grid-template-columns: 1fr; height: auto; } }
+  .chat { height: 220px; overflow-y: auto; background: #0d1628; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
+  .chat-msg { margin-bottom: 7px; line-height: 1.4; }
+  .chat-form { display: flex; gap: 8px; }
+  .chat-form input { flex: 1; }
+  .chat-form button { width: 42px; border: none; border-radius: 10px; background: var(--gold); color: #1a1203; font-weight: 900; font-size: 16px; cursor: pointer; }
 
-  .board-wrap { display: flex; align-items: center; justify-content: center; }
-  .board { position: relative; width: min(94vw, 82vh, 860px); aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(11, 1fr); background: #d8ebd2; border: 3px solid var(--border); border-radius: 4px; user-select: none; }
-  .tile { position: relative; border: 1px solid var(--border); background: #fffdf5; font-size: 8.5px; overflow: hidden; display: flex; flex-direction: column; padding: 1px; z-index: 2; }
-  .tile.corner { background: #f0e6d2; font-weight: bold; font-size: 9px; justify-content: center; align-items: center; text-align: center; }
-  .tile .color-bar { height: 16%; width: 100%; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-  .tile .tile-name { font-weight: 700; line-height: 1.05; text-align: center; padding: 1px; flex: 1; display: flex; align-items: center; justify-content: center; word-break: break-word; }
-  .tile .tile-price { font-size: 7.5px; text-align: center; color: var(--muted); padding-bottom: 1px; }
-  .tile .tile-icon { font-size: 18px; text-align: center; }
-  .tile.owned::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--owner-color, #000); pointer-events: none; z-index: 3; }
-  .tile.mortgaged { opacity: 0.55; filter: grayscale(0.7); }
-  .tile .houses { position: absolute; top: 1px; right: 2px; font-size: 9px; z-index: 4; background: rgba(255,255,255,0.8); border-radius: 3px; padding: 0 2px; }
-  .tile.active-pos { box-shadow: inset 0 0 0 2px var(--gold); }
+  /* ===== Game layout ===== */
+  .game-layout {
+    display: grid; grid-template-columns: 260px minmax(0, 1fr) 300px;
+    gap: 14px; padding: 12px; height: 100vh; max-width: 1600px; margin: 0 auto;
+  }
+  @media (max-width: 1200px) {
+    .game-layout { grid-template-columns: 230px minmax(0, 1fr); height: auto; }
+    .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  }
+  @media (max-width: 850px) {
+    .game-layout { grid-template-columns: 1fr; height: auto; }
+    .left-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .right-col { grid-template-columns: 1fr; }
+  }
 
-  /* Цвета групп */
-  .c-brown { background: #8b4513; } .c-light-blue { background: #87ceeb; }
-  .c-pink { background: #d87093; } .c-orange { background: #ffa500; }
-  .c-red { background: #dc143c; } .c-yellow { background: #ffd700; }
-  .c-green { background: #228b22; } .c-dark-blue { background: #1e3a8a; }
+  .left-col, .right-col { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 
-  /* Центр поля */
-  .board-center { grid-column: 2 / 11; grid-row: 2 / 11; background: #e7f0e0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; position: relative; z-index: 1; }
-  .board-logo { font-family: Georgia, serif; font-size: clamp(20px, 3vw, 34px); font-weight: bold; color: var(--red); letter-spacing: 2px; transform: rotate(-8deg); text-shadow: 2px 2px 0 rgba(0,0,0,.15); }
-  .dice-box { display: flex; gap: 10px; }
-  .die { width: 42px; height: 42px; background: #fff; border: 2px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; box-shadow: 2px 2px 0 var(--border); }
-  .center-status { background: rgba(255,255,255,.85); border: 2px solid var(--border); border-radius: 8px; padding: 8px 14px; text-align: center; font-size: 13px; max-width: 90%; }
-  .center-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .timer-badge { font-weight: bold; color: var(--red); }
+  /* Player cards (как на скриншоте) */
+  .pcard {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 14px; background: #142038; border: 1px solid var(--border);
+    position: relative; transition: transform .15s, box-shadow .2s;
+  }
+  .pcard.current {
+    background: linear-gradient(135deg, #6d28d9, #4f46e5);
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 2px rgba(167,139,250,.35), 0 8px 20px rgba(79,70,229,.35);
+    transform: scale(1.02);
+  }
+  .pcard.dead { opacity: .4; filter: grayscale(1); }
+  .pcard-avatar {
+    width: 42px; height: 42px; border-radius: 50%; background: #0b1220;
+    border: 2px solid var(--pcolor, #38bdf8); display: flex; align-items: center;
+    justify-content: center; font-size: 22px; flex-shrink: 0;
+  }
+  .pcard-info { flex: 1; min-width: 0; }
+  .pcard-name { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pcard-money { font-weight: 800; font-size: 15px; color: #4ade80; }
+  .pcard.current .pcard-money { color: #fff; }
+  .pcard-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+  .pdot { width: 9px; height: 9px; border-radius: 2px; border: 1px solid rgba(0,0,0,.4); }
+  .pcard-jail { font-size: 12px; margin-left: 4px; }
 
-  /* Фишки поверх поля */
-  .tokens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
-  .token { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-size: 14px; transform: translate(-50%, -50%); transition: left 0.22s ease, top 0.22s ease; box-shadow: 1px 2px 3px rgba(0,0,0,.4); }
+  /* Board */
+  .board-wrap { display: flex; align-items: center; justify-content: center; min-width: 0; }
+  .board {
+    position: relative; width: min(100%, 92vh); aspect-ratio: 1 / 1;
+    display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(11, 1fr);
+    background: #0f1b31; border: 2px solid #334e7a; border-radius: 10px;
+    user-select: none; box-shadow: 0 12px 40px rgba(0,0,0,.6);
+  }
+  .tile {
+    position: relative; border: 1px solid #2b4067; background: #f4f7fc;
+    color: #0b1220; font-size: clamp(5.5px, 0.78vw, 9px); overflow: hidden;
+    display: flex; flex-direction: column; z-index: 2;
+  }
+  .tile.corner { background: #e2e8f0; font-weight: 800; justify-content: center; align-items: center; text-align: center; }
+  .tile .bar { height: 18%; width: 100%; flex-shrink: 0; }
+  .tile .tname {
+    font-weight: 800; line-height: 1.05; text-align: center; padding: 1px 1px 0;
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    word-break: break-word; overflow: hidden;
+  }
+  .tile .tprice { font-size: .85em; font-weight: 700; text-align: center; color: #475569; padding-bottom: 1px; }
+  .tile .ticon { font-size: clamp(10px, 1.5vw, 18px); text-align: center; line-height: 1; margin-top: 1px; }
+  .tile.owned { box-shadow: inset 0 0 0 2.5px var(--owner-color, #000); }
+  .tile.mortgaged { filter: grayscale(.85); opacity: .6; }
+  .tile .houses-badge {
+    position: absolute; top: 1px; right: 1px; font-size: .8em; z-index: 4;
+    background: rgba(15,23,42,.88); color: #fff; border-radius: 4px; padding: 0 2px;
+    font-weight: 800; line-height: 1.3;
+  }
+  .tile .owner-tag {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: var(--owner-color, transparent);
+  }
 
-  /* Правая панель */
-  .sidebar { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-  .player-card { display: flex; align-items: center; gap: 8px; padding: 8px; border: 2px solid var(--border); border-radius: 8px; background: #fff; font-size: 13px; }
-  .player-card.current { border-color: var(--green); background: #eaf7ef; box-shadow: 0 0 0 2px rgba(0,112,60,.2); }
-  .player-card.dead { opacity: .45; text-decoration: line-through; }
-  .pc-info { flex: 1; }
-  .pc-money { font-weight: 700; color: var(--green); }
-  .prop-dots { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 2px; }
-  .prop-dot { width: 10px; height: 10px; border: 1px solid #000; border-radius: 2px; }
-  .log-box { flex: 1; min-height: 120px; max-height: 240px; overflow-y: auto; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 12px; line-height: 1.35; }
-  .log-entry { margin-bottom: 4px; border-bottom: 1px dashed #eee; padding-bottom: 2px; }
+  /* Цвета групп (яркие, как на референсе) */
+  .g-brown { background: #9a5b3c; } .g-light-blue { background: #38bdf8; }
+  .g-pink { background: #e879a8; } .g-orange { background: #fb923c; }
+  .g-red { background: #ef4444; } .g-yellow { background: #facc15; }
+  .g-green { background: #22c55e; } .g-dark-blue { background: #3b82f6; }
 
-  /* Модалки */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-  .modal { background: var(--panel); border: 3px solid var(--border); border-radius: 12px; padding: 20px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 8px 8px 0 var(--border); }
-  .modal h2 { margin-bottom: 12px; }
+  /* Центр поля: лог + кубики + кнопки */
+  .board-center {
+    grid-column: 2 / 11; grid-row: 2 / 11;
+    background: linear-gradient(160deg, #0d172b 0%, #111e38 100%);
+    display: flex; flex-direction: column; padding: 12px; gap: 10px;
+    position: relative; z-index: 1; overflow: hidden;
+  }
+  .center-log {
+    flex: 1; overflow-y: auto; background: rgba(8,14,28,.75);
+    border: 1px solid #243657; border-radius: 10px; padding: 10px 12px;
+    font-size: clamp(10px, 1.05vw, 13px); line-height: 1.45;
+    scrollbar-width: thin;
+  }
+  .log-line { margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px dashed rgba(255,255,255,.06); }
+  .log-line b { color: #7dd3fc; }
+  .log-turn { color: #a78bfa; font-weight: 800; margin-top: 6px; }
+
+  .center-bottom { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .dice-row { display: flex; align-items: center; gap: 12px; }
+  .die {
+    width: clamp(32px, 4vw, 44px); height: clamp(32px, 4vw, 44px);
+    border-radius: 10px; background: #f8fafc; color: #0f172a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(18px, 2.2vw, 26px); font-weight: 900;
+    box-shadow: 0 4px 0 #94a3b8, 0 8px 16px rgba(0,0,0,.4);
+  }
+  .die.rolling { animation: diceShake .35s ease; }
+  @keyframes diceShake {
+    0%,100% { transform: rotate(0) scale(1); }
+    25% { transform: rotate(-12deg) scale(1.08); }
+    75% { transform: rotate(12deg) scale(1.08); }
+  }
+  .status-pill {
+    background: rgba(15,23,42,.85); border: 1px solid #2d446b;
+    border-radius: 999px; padding: 6px 14px; font-size: clamp(11px, 1.1vw, 13px);
+    font-weight: 700; text-align: center; max-width: 95%;
+  }
+  .status-pill .timer { color: #f87171; font-weight: 800; margin-left: 6px; }
+  .center-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .center-btns button { font-size: clamp(11px, 1.05vw, 13px); padding: 8px 14px; }
+
+  /* Tokens */
+  .tokens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  .token {
+    position: absolute; width: clamp(18px, 2.4vw, 26px); height: clamp(18px, 2.4vw, 26px);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(11px, 1.4vw, 15px); transform: translate(-50%, -50%);
+    transition: left .16s ease, top .16s ease, transform .15s;
+    box-shadow: 0 2px 6px rgba(0,0,0,.6); border: 2px solid #fff;
+    z-index: 25;
+  }
+  .token.active-token { z-index: 30; transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 0 3px rgba(250,204,21,.7), 0 2px 8px rgba(0,0,0,.7); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2,6,18,.72);
+    backdrop-filter: blur(4px); display: flex; align-items: center;
+    justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal {
+    background: linear-gradient(180deg, #16233f, #0f1830);
+    border: 1px solid #3b5482; border-radius: 16px; padding: 20px;
+    max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,.7);
+  }
+  .modal h2 { color: #f8fafc; }
   .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   .modal-actions button { flex: 1; min-width: 120px; }
-  .prop-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
-  .prop-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; font-size: 13px; }
-  .prop-row .gbar { width: 14px; height: 14px; border: 1px solid #000; border-radius: 2px; }
-  .prop-row .pname { flex: 1; font-weight: 600; }
-  .trade-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
-  .trade-box fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 12px; max-height: 180px; overflow-y: auto; }
-  .trade-box label { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--red); color: #fff; padding: 10px 20px; border-radius: 8px; border: 2px solid var(--border); z-index: 200; font-weight: 600; font-size: 14px; }
+  .prop-row {
+    display: flex; align-items: center; gap: 8px; padding: 7px 9px;
+    border-radius: 8px; background: #0d1628; border: 1px solid var(--border);
+    font-size: 13px; margin-bottom: 6px;
+  }
+  .prop-row .gbar { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #000; flex-shrink: 0; }
+  .prop-row .pname { flex: 1; font-weight: 700; }
+  .trade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .trade-grid fieldset { border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: #0d1628; font-size: 12px; max-height: 190px; overflow-y: auto; }
+  .trade-grid label { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; cursor: pointer; }
   .card-popup { text-align: center; }
-  .card-popup .deck-title { font-family: Georgia, serif; font-size: 20px; color: var(--red); margin-bottom: 10px; }
+  .card-popup .deck-title { font-size: 20px; font-weight: 900; margin-bottom: 10px; color: #fbbf24; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #b91c1c; color: #fff; padding: 10px 20px; border-radius: 10px;
+    font-weight: 700; z-index: 300; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+    border: 1px solid #f87171;
+  }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-thumb { background: #334e7a; border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
 </style>
 </head>
 <body>
@@ -130,37 +287,37 @@ import { joinRoom } from 'https://esm.sh/trystero@0.21.0/mqtt';
 
 /* ==================== КОНСТАНТЫ ==================== */
 const AVATARS = ['🎩','🚗','🐕','🚢','👞','🧵','🏦','🎪'];
-const PLAYER_COLORS = ['#e11d48','#2563eb','#16a34a','#d97706','#7c3aed','#0891b2','#db2777','#4b5563'];
+const PCOLORS = ['#f43f5e','#3b82f6','#22c55e','#f59e0b','#a855f7','#06b6d4','#ec4899','#94a3b8'];
 const MAX_PLAYERS = 8;
-const STARTING_MONEY = 1500;
-const APP_ID = 'monopoly-online-v1';
+const START_MONEY = 1500;
+const APP_ID = 'monopoly-online-v2';
 const GO_SALARY = 200;
 const JAIL_FINE = 50;
 
 const BOARD = [
-  { id:0, name:'СТАРТ', type:'go', desc:'Получите $200' },
+  { id:0, name:'СТАРТ', type:'go', short:'СТАРТ' },
   { id:1, name:'Средиземноморская', type:'property', price:60, rent:[2,10,30,90,160,250], group:'brown', houseCost:50, mortgage:30 },
-  { id:2, name:'Общественная казна', type:'chest' },
+  { id:2, name:'Общественная казна', type:'chest', short:'КАЗНА' },
   { id:3, name:'Балтийская', type:'property', price:60, rent:[4,20,60,180,320,450], group:'brown', houseCost:50, mortgage:30 },
-  { id:4, name:'Подоходный налог', type:'income-tax', tax:200 },
+  { id:4, name:'Подоходный налог', type:'income-tax', tax:200, short:'НАЛОГ $200' },
   { id:5, name:'Чтение Ж/Д', type:'railroad', price:200, mortgage:100 },
   { id:6, name:'Восточная', type:'property', price:100, rent:[6,30,90,270,400,550], group:'light-blue', houseCost:50, mortgage:50 },
-  { id:7, name:'Шанс', type:'chance' },
+  { id:7, name:'Шанс', type:'chance', short:'ШАНС' },
   { id:8, name:'Вермонтская', type:'property', price:100, rent:[6,30,90,270,400,550], group:'light-blue', houseCost:50, mortgage:50 },
   { id:9, name:'Коннектикутская', type:'property', price:120, rent:[8,40,100,300,450,600], group:'light-blue', houseCost:50, mortgage:60 },
-  { id:10, name:'Тюрьма', type:'jail', desc:'Просто посещение' },
+  { id:10, name:'Тюрьма', type:'jail', short:'ТЮРЬМА' },
   { id:11, name:'Сент-Чарльз', type:'property', price:140, rent:[10,50,150,450,625,750], group:'pink', houseCost:100, mortgage:70 },
   { id:12, name:'Электрокомпания', type:'utility', price:150, mortgage:75 },
   { id:13, name:'Штаты Авеню', type:'property', price:140, rent:[10,50,150,450,625,750], group:'pink', houseCost:100, mortgage:70 },
   { id:14, name:'Вирджиния', type:'property', price:160, rent:[12,60,180,500,700,900], group:'pink', houseCost:100, mortgage:80 },
   { id:15, name:'Пенсильванская Ж/Д', type:'railroad', price:200, mortgage:100 },
   { id:16, name:'Сент-Джеймс', type:'property', price:180, rent:[14,70,200,550,750,950], group:'orange', houseCost:100, mortgage:90 },
-  { id:17, name:'Общественная казна', type:'chest' },
+  { id:17, name:'Общественная казна', type:'chest', short:'КАЗНА' },
   { id:18, name:'Теннесси', type:'property', price:180, rent:[14,70,200,550,750,950], group:'orange', houseCost:100, mortgage:90 },
   { id:19, name:'Нью-Йорк', type:'property', price:200, rent:[16,80,220,600,800,1000], group:'orange', houseCost:100, mortgage:100 },
-  { id:20, name:'Бесплатная парковка', type:'free-parking' },
+  { id:20, name:'Бесплатная парковка', type:'free-parking', short:'ПАРКОВКА' },
   { id:21, name:'Кентукки', type:'property', price:220, rent:[18,90,250,700,875,1050], group:'red', houseCost:150, mortgage:110 },
-  { id:22, name:'Шанс', type:'chance' },
+  { id:22, name:'Шанс', type:'chance', short:'ШАНС' },
   { id:23, name:'Индиана', type:'property', price:220, rent:[18,90,250,700,875,1050], group:'red', houseCost:150, mortgage:110 },
   { id:24, name:'Иллинойс', type:'property', price:240, rent:[20,100,300,750,925,1100], group:'red', houseCost:150, mortgage:120 },
   { id:25, name:'Балтимор и Огайо', type:'railroad', price:200, mortgage:100 },
@@ -168,15 +325,15 @@ const BOARD = [
   { id:27, name:'Вентнор', type:'property', price:260, rent:[22,110,330,800,975,1150], group:'yellow', houseCost:150, mortgage:130 },
   { id:28, name:'Водопровод', type:'utility', price:150, mortgage:75 },
   { id:29, name:'Марвин Гарденс', type:'property', price:280, rent:[24,120,360,850,1025,1200], group:'yellow', houseCost:150, mortgage:140 },
-  { id:30, name:'Отправляйтесь в тюрьму', type:'go-to-jail' },
+  { id:30, name:'В тюрьму!', type:'go-to-jail', short:'В ТЮРЬМУ' },
   { id:31, name:'Пасифик', type:'property', price:300, rent:[26,130,390,900,1100,1275], group:'green', houseCost:200, mortgage:150 },
   { id:32, name:'Северная Каролина', type:'property', price:300, rent:[26,130,390,900,1100,1275], group:'green', houseCost:200, mortgage:150 },
-  { id:33, name:'Общественная казна', type:'chest' },
+  { id:33, name:'Общественная казна', type:'chest', short:'КАЗНА' },
   { id:34, name:'Пенсильвания Авеню', type:'property', price:320, rent:[28,150,450,1000,1200,1400], group:'green', houseCost:200, mortgage:160 },
   { id:35, name:'Короткая линия', type:'railroad', price:200, mortgage:100 },
-  { id:36, name:'Шанс', type:'chance' },
+  { id:36, name:'Шанс', type:'chance', short:'ШАНС' },
   { id:37, name:'Парк Плейс', type:'property', price:350, rent:[35,175,500,1100,1300,1500], group:'dark-blue', houseCost:200, mortgage:175 },
-  { id:38, name:'Налог на роскошь', type:'luxury-tax', tax:100 },
+  { id:38, name:'Налог на роскошь', type:'luxury-tax', tax:100, short:'РОСКОШЬ $100' },
   { id:39, name:'Бродвей', type:'property', price:400, rent:[50,200,600,1400,1700,2000], group:'dark-blue', houseCost:200, mortgage:200 },
 ];
 
@@ -218,57 +375,66 @@ const CHEST_CARDS = [
   { text:'Второе место в конкурсе красоты: получите $10.', type:'money', amount:10 },
 ];
 
-const GROUP_LABELS = {
-  brown:'Коричневые', 'light-blue':'Голубые', pink:'Розовые', orange:'Оранжевые',
-  red:'Красные', yellow:'Жёлтые', green:'Зелёные', 'dark-blue':'Тёмно-синие'
+const GROUP_COLORS = {
+  brown:'#9a5b3c','light-blue':'#38bdf8',pink:'#e879a8',orange:'#fb923c',
+  red:'#ef4444',yellow:'#facc15',green:'#22c55e','dark-blue':'#3b82f6'
 };
 
-/* ==================== СОСТОЯНИЕ КЛИЕНТА ==================== */
+/* ==================== ГЛОБАЛЬНОЕ СОСТОЯНИЕ ==================== */
 const state = {
-  screen: 'home', // home | host | guest | game
+  screen: 'home', // home | lobby | game
   tab: 'create',
   name: '', avatar: AVATARS[0],
-  roomCodeInput: '',
-  roomCode: null, myId: null,
-  mode: 'classic', // classic | variations
+  codeInput: '',
+  roomCode: null,
+  myId: null,
+  isHost: false,
   variationJackpot: false,
-  G: null, // игровое состояние
+  G: null,
   chat: [],
   error: null,
-  // локальные анимации
-  animPositions: {}, // playerId -> отображаемая позиция
-  animTimers: {},
-  showModal: null, // { type, data }
-  tradeBuilder: { targetId:'', offerMoney:0, requestMoney:0, offerProps:[], requestProps:[] },
-  auctionCustomBid: '',
+  modal: null, // null | {type, ...}
+  tradeTargetId: null,
+  tradeOffer: { money: 0, props: [] },
+  tradeRequest: { money: 0, props: [] },
+  diceAnimating: false,
 };
 
-let room = null, sendAction = null, roomApi = null;
-let isHost = false;
+let room = null;
+let sendMsg = null;
+let hostId = null;
+let joinInterval = null;
+let turnCheckInterval = null;
+
+const root = document.getElementById('root');
 
 /* ==================== УТИЛИТЫ ==================== */
-const $ = id => document.getElementById(id);
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function genCode() { const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
-function rollDie() { return 1 + Math.floor(Math.random()*6); }
-function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const genCode = () => { const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; };
+const rollDie = () => 1 + Math.floor(Math.random()*6);
+function shuffle(a) { const r=[...a]; for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; }
 
 function showError(text) {
   state.error = text;
-  render();
-  setTimeout(() => { if (state.error === text) { state.error = null; render(); } }, 3800);
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
 }
 
-/* ==================== ДВИЖОК ПРАВИЛ (работает у хоста) ==================== */
-function createInitialGame(players, mode, variationJackpot) {
-  return {
+function touchDeadline(G, sec = 60) {
+  G.deadline = Date.now() + sec * 1000;
+}
+
+/* ==================== ДВИЖОК ПРАВИЛ ==================== */
+function createInitialGame(players, variationJackpot) {
+  const G = {
     phase: 'playing',
-    mode,
     variationJackpot: !!variationJackpot,
     players: players.map((p, idx) => ({
       id: p.id, name: p.name, avatar: p.avatar,
-      color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
-      money: STARTING_MONEY,
+      color: PCOLORS[idx % PCOLORS.length],
+      money: START_MONEY,
       position: 0,
       inJail: false,
       jailTurns: 0,
@@ -282,73 +448,136 @@ function createInitialGame(players, mode, variationJackpot) {
     dice: null,
     doublesCount: 0,
     hasRolled: false,
-    phaseStep: 'roll', // roll | action | debt | auction | card | jail | end
-    pendingDebt: null, // { playerId, amount, creditorId }
-    pendingCard: null, // { playerId, deck, text }
-    pendingBuy: null, // { playerId, tileId }
-    auction: null, // { tileId, bids, activeIds, passedIds, highBid, highBidderId, currentBidderId }
-    pendingTrade: null, // { fromId, toId, offerMoney, requestMoney, offerProps, requestProps }
+    phaseStep: 'roll', // roll | jail | buy-decision | auction | card | debt | action | end
+    pendingBuy: null,
+    pendingCard: null,
+    pendingDebt: null,
+    pendingTrade: null,
+    auction: null,
     jackpot: 0,
-    turnDeadline: Date.now() + 60000,
     turnNumber: 1,
-    log: [{ ts: Date.now(), text: 'Игра началась!' }],
+    deadline: Date.now() + 60000,
     chanceDeck: shuffle([...Array(16).keys()]),
     chestDeck: shuffle([...Array(16).keys()]),
     winnerId: null,
+    log: [{ ts: Date.now(), turn: 1, text: '🎲 Игра началась! Первый ход за ' + esc(players[0].name) + '.' }],
   };
+  return G;
 }
+
+const getPlayer = (G, id) => G.players.find(p => p.id === id);
+const curPlayer = G => G.players[G.currentPlayerIndex];
 
 function addLog(G, text) {
-  G.log.push({ ts: Date.now(), text });
-  if (G.log.length > 120) G.log.shift();
+  G.log.push({ ts: Date.now(), turn: G.turnNumber, text });
+  if (G.log.length > 90) G.log.shift();
+  // дублируем последние события в чат-лог не нужно, но оставим историю в G.log
 }
 
-function getPlayer(G, id) { return G.players.find(p => p.id === id); }
-function currentPlayer(G) { return G.players[G.currentPlayerIndex]; }
-
-function ownsFullGroup(G, playerId, group) {
+function ownsFullGroup(G, pid, group) {
   const ids = BOARD.filter(t => t.group === group).map(t => t.id);
-  return ids.length > 0 && ids.every(id => G.tiles[id].ownerId === playerId);
+  return ids.length > 0 && ids.every(id => G.tiles[id].ownerId === pid);
 }
 
-function countType(G, playerId, type) {
-  return BOARD.filter((t, idx) => t.type === type && G.tiles[idx].ownerId === playerId).length;
+function countType(G, pid, type) {
+  return BOARD.filter((t, i) => t.type === type && G.tiles[i].ownerId === pid).length;
 }
 
-function calcRent(G, tileId, diceSum, multOverride) {
-  const tile = BOARD[tileId];
-  const ts = G.tiles[tileId];
+function calcRent(G, tileId, diceSum, overrideMult = null) {
+  const tile = BOARD[tileId], ts = G.tiles[tileId];
   if (!ts.ownerId || ts.mortgaged) return 0;
-
   if (tile.type === 'property') {
     if (ts.houses > 0) return tile.rent[ts.houses];
-    const full = ownsFullGroup(G, ts.ownerId, tile.group);
-    return tile.rent[0] * (full ? 2 : 1);
+    return tile.rent[0] * (ownsFullGroup(G, ts.ownerId, tile.group) ? 2 : 1);
   }
   if (tile.type === 'railroad') {
-    const count = countType(G, ts.ownerId, 'railroad');
-    return [0, 25, 50, 100, 200][count] || 0;
+    const n = countType(G, ts.ownerId, 'railroad');
+    return [0, 25, 50, 100, 200][n] || 0;
   }
   if (tile.type === 'utility') {
-    const count = countType(G, ts.ownerId, 'utility');
-    const mult = multOverride || (count >= 2 ? 10 : 4);
+    const n = countType(G, ts.ownerId, 'utility');
+    const mult = overrideMult || (n >= 2 ? 10 : 4);
     return diceSum * mult;
   }
   return 0;
 }
 
-function calcNetWorth(G, player) {
-  let total = player.money;
-  for (const id of player.properties) {
-    const tile = BOARD[id], ts = G.tiles[id];
-    total += ts.mortgaged ? 0 : tile.mortgage;
-    if (ts.houses > 0) total += ts.houses * (tile.houseCost / 2);
+function payTo(G, payerId, amount, creditorId = null) {
+  const p = getPlayer(G, payerId);
+  if (!p || p.bankrupt) return;
+  if (p.money >= amount) {
+    p.money -= amount;
+    if (creditorId) {
+      const c = getPlayer(G, creditorId);
+      if (c && !c.bankrupt) c.money += amount;
+    } else if (G.variationJackpot) {
+      G.jackpot += amount;
+    }
+    return true;
   }
-  return total;
+  // Долг
+  G.pendingDebt = { playerId: payerId, amount, creditorId };
+  G.phaseStep = 'debt';
+  state.modal = null;
+  touchDeadline(G, 90);
+  addLog(G, `⚠️ <b>${esc(p.name)}</b> должен заплатить <b>$${amount}</b>${creditorId ? ' игроку ' + esc(getPlayer(G, creditorId)?.name || '') : ' банку'}.`);
+  return false;
 }
 
-function nextActivePlayer(G) {
-  let idx = G.currentPlayerIndex;
+function receive(G, pid, amount) {
+  const p = getPlayer(G, pid);
+  if (!p) return;
+  p.money += amount;
+  if (G.pendingDebt && G.pendingDebt.playerId === pid && p.money >= G.pendingDebt.amount) {
+    resolveDebt(G);
+  }
+}
+
+function resolveDebt(G) {
+  const d = G.pendingDebt;
+  if (!d) return;
+  const p = getPlayer(G, d.playerId);
+  if (p.money < d.amount) return;
+  p.money -= d.amount;
+  if (d.creditorId) {
+    const c = getPlayer(G, d.creditorId);
+    if (c) c.money += d.amount;
+  } else if (G.variationJackpot) {
+    G.jackpot += d.amount;
+  }
+  addLog(G, `✅ <b>${esc(p.name)}</b> погасил долг <b>$${d.amount}</b>.`);
+  G.pendingDebt = null;
+  if (G.phase !== 'ended') {
+    afterActionResolved(G, p);
+  }
+}
+
+function afterActionResolved(G, p) {
+  if (G.phase === 'ended' || G.pendingDebt || G.pendingCard || G.pendingBuy || G.auction || G.pendingTrade) return;
+  if (G.phaseStep === 'auction' || G.phaseStep === 'card' || G.phaseStep === 'buy-decision' || G.phaseStep === 'debt') return;
+  if (!p.inJail && G.doublesCount > 0 && G.doublesCount < 3) {
+    // Дубль — ещё один бросок
+    G.phaseStep = 'roll';
+    G.hasRolled = false;
+    addLog(G, `🎲 У <b>${esc(p.name)}</b> дубль — бросает ещё раз!`);
+  } else {
+    G.phaseStep = p.inJail ? 'jail' : 'action';
+  }
+  touchDeadline(G, 60);
+}
+
+function sendToJail(G, p) {
+  p.position = 10;
+  p.inJail = true;
+  p.jailTurns = 0;
+  G.phaseStep = 'jail';
+  addLog(G, `🚔 <b>${esc(p.name)}</b> отправляется в тюрьму.`);
+  touchDeadline(G, 60);
+}
+
+function nextPlayer(G) {
+  const prevIdx = G.currentPlayerIndex;
+  let idx = prevIdx;
   for (let i = 0; i < G.players.length; i++) {
     idx = (idx + 1) % G.players.length;
     if (!G.players[idx].bankrupt) break;
@@ -358,78 +587,23 @@ function nextActivePlayer(G) {
   G.dice = null;
   G.hasRolled = false;
   G.doublesCount = 0;
-  G.phaseStep = getPlayer(G, currentPlayer(G).id).inJail ? 'jail' : 'roll';
-  G.turnDeadline = Date.now() + 60000;
-  if (G.phaseStep === 'jail') {
-    // Проверим, есть ли карта или наличные, но решение за игроком
-  }
+  G.pendingBuy = null;
+  G.pendingCard = null;
+  G.auction = null;
+  G.pendingTrade = null;
+  state.modal = null;
+  const cp = curPlayer(G);
+  G.phaseStep = cp.inJail ? 'jail' : 'roll';
+  touchDeadline(G, 60);
+  addLog(G, `<div class="log-turn">Ход #${G.turnNumber}: ${esc(cp.name)}</div>`);
 }
 
-function sendToJail(G, player) {
-  player.position = 10;
-  player.inJail = true;
-  player.jailTurns = 0;
-  G.phaseStep = 'jail';
-  addLog(G, `${player.name} отправляется в тюрьму.`);
-}
-
-function payMoney(G, payerId, amount, creditorId = null) {
-  const payer = getPlayer(G, payerId);
-  if (!payer) return;
-  if (payer.money >= amount) {
-    payer.money -= amount;
-    if (creditorId) {
-      const cred = getPlayer(G, creditorId);
-      if (cred) cred.money += amount;
-    } else if (G.variationJackpot) {
-      G.jackpot += amount;
-    }
-  } else {
-    // Долг
-    G.pendingDebt = { playerId: payerId, amount, creditorId };
-    G.phaseStep = 'debt';
-    addLog(G, `${payer.name} должен $${amount}. Нужно заложить/продать имущество или объявить банкротство.`);
-  }
-}
-
-function receiveMoney(G, playerId, amount) {
-  const p = getPlayer(G, playerId);
-  if (!p) return;
-  p.money += amount;
-  if (G.pendingDebt && G.pendingDebt.playerId === playerId && G.pendingDebt.amount > 0) {
-    // Авто-погашение при наличии денег
-    if (p.money >= G.pendingDebt.amount) {
-      resolvePendingDebt(G);
-    }
-  }
-}
-
-function resolvePendingDebt(G) {
-  const debt = G.pendingDebt;
-  if (!debt) return;
-  const payer = getPlayer(G, debt.playerId);
-  if (payer.money >= debt.amount) {
-    payer.money -= debt.amount;
-    if (debt.creditorId) {
-      const c = getPlayer(G, debt.creditorId);
-      if (c) c.money += debt.amount;
-    } else if (G.variationJackpot) {
-      G.jackpot += debt.amount;
-    }
-    G.pendingDebt = null;
-    G.phaseStep = G.hasRolled ? 'action' : 'roll';
-    addLog(G, `${payer.name} погасил долг $${debt.amount}.`);
-  }
-}
-
-function declareBankrupt(G, playerId) {
-  const p = getPlayer(G, playerId);
+function declareBankrupt(G, pid) {
+  const p = getPlayer(G, pid);
   if (!p || p.bankrupt) return;
-  const debt = G.pendingDebt && G.pendingDebt.playerId === playerId ? G.pendingDebt : null;
+  const debt = G.pendingDebt?.playerId === pid ? G.pendingDebt : null;
   const creditorId = debt?.creditorId || null;
-
   p.bankrupt = true;
-  addLog(G, `${p.name} объявляет банкротство!`);
 
   // Продаём дома в банк
   for (const id of [...p.properties]) {
@@ -438,126 +612,159 @@ function declareBankrupt(G, playerId) {
       p.money += Math.floor(ts.houses * tile.houseCost / 2);
       ts.houses = 0;
     }
-    if (creditorId && !ts.mortgaged) {
-      // Передаём кредитору (или банку)
-      const cred = getPlayer(G, creditorId);
-      if (cred && !cred.bankrupt) {
-        ts.ownerId = cred.id;
-        cred.properties.push(id);
-      } else {
-        ts.ownerId = null;
-      }
+    const cred = creditorId ? getPlayer(G, creditorId) : null;
+    if (cred && !cred.bankrupt) {
+      ts.ownerId = cred.id;
+      cred.properties.push(id);
     } else {
-      // В банк
       ts.ownerId = null;
       ts.mortgaged = false;
     }
-    p.properties = p.properties.filter(x => x !== id);
   }
-
+  p.properties = [];
   if (creditorId) {
     const cred = getPlayer(G, creditorId);
-    if (cred && !cred.bankrupt) {
-      cred.money += Math.max(0, p.money);
-      p.money = 0;
-    }
+    if (cred && !cred.bankrupt) cred.money += Math.max(0, p.money);
   }
   p.money = 0;
   G.pendingDebt = null;
+  addLog(G, `💥 <b>${esc(p.name)}</b> объявляет банкротство!`);
 
-  // Проверка на победителя
   const alive = G.players.filter(x => !x.bankrupt);
   if (alive.length <= 1) {
     G.phase = 'ended';
     G.winnerId = alive[0]?.id || null;
-    addLog(G, alive[0] ? `Победитель: ${alive[0].name}!` : 'Игра окончена.');
-  } else if (currentPlayer(G).bankrupt) {
-    nextActivePlayer(G);
+    state.modal = { type: 'gameover' };
+    addLog(G, `🏆 Победитель: <b>${esc(alive[0]?.name || '—')}</b>!`);
+  } else if (curPlayer(G).bankrupt) {
+    nextPlayer(G);
   } else {
-    G.phaseStep = G.hasRolled ? 'action' : 'roll';
+    afterActionResolved(G, p);
   }
 }
 
-function resolveLanding(G, player) {
-  const tile = BOARD[player.position];
-  const ts = G.tiles[player.position];
-  G.pendingBuy = null;
-
-  addLog(G, `${player.name} попадает на «${tile.name}».`);
-
-  if (tile.type === 'go') {
-    receiveMoney(G, player.id, GO_SALARY);
-  } else if (tile.type === 'property' || tile.type === 'railroad' || tile.type === 'utility') {
-    if (!ts.ownerId) {
-      G.pendingBuy = { playerId: player.id, tileId: tile.id };
-      G.phaseStep = 'buy-decision';
-    } else if (ts.ownerId !== player.id) {
-      const owner = getPlayer(G, ts.ownerId);
-      if (owner && !owner.bankrupt) {
-        if (ts.mortgaged) {
-          addLog(G, `Участок заложен — рента не взимается.`);
-        } else {
-          const diceSum = (G.dice?.[0] || 0) + (G.dice?.[1] || 0) || 7;
-          const rent = calcRent(G, tile.id, diceSum);
-          if (rent > 0) {
-            addLog(G, `${player.name} платит ренту $${rent} игроку ${owner.name}.`);
-            payMoney(G, player.id, rent, owner.id);
-          }
-        }
-      }
-    }
-  } else if (tile.type === 'income-tax') {
-    addLog(G, `${player.name} платит подоходный налог $${tile.tax}.`);
-    payMoney(G, player.id, tile.tax, null);
-  } else if (tile.type === 'luxury-tax') {
-    addLog(G, `${player.name} платит налог на роскошь $${tile.tax}.`);
-    payMoney(G, player.id, tile.tax, null);
-  } else if (tile.type === 'go-to-jail') {
-    sendToJail(G, player);
-  } else if (tile.type === 'free-parking') {
-    if (G.variationJackpot && G.jackpot > 0) {
-      addLog(G, `${player.name} забирает джекпот $${G.jackpot} с парковки!`);
-      receiveMoney(G, player.id, G.jackpot);
-      G.jackpot = 0;
-    }
-  } else if (tile.type === 'chance' || tile.type === 'chest') {
-    drawCard(G, player, tile.type);
-  }
+/* ==================== АУКЦИОН ==================== */
+function startAuction(G, tileId) {
+  const alive = G.players.filter(p => !p.bankrupt);
+  const cp = curPlayer(G);
+  // Начинает со следующего за текущим (или сам текущий в конце)
+  const startIdx = alive.findIndex(p => p.id === cp.id);
+  const ordered = [...alive.slice(startIdx + 1), ...alive.slice(0, startIdx + 1)].map(p => p.id);
+  G.auction = {
+    tileId,
+    bidders: ordered,      // все, кто ещё не пас
+    passed: [],
+    currentIdx: 0,
+    highBid: 0,
+    highBidderId: null,
+  };
+  G.phaseStep = 'auction';
+  state.modal = null;
+  touchDeadline(G, 20);
+  addLog(G, `🔨 Аукцион: <b>${esc(BOARD[tileId].name)}</b> (старт $10).`);
 }
 
-function drawCard(G, player, deckType) {
-  const deckKey = deckType === 'chance' ? 'chanceDeck' : 'chestDeck';
+function auctionNext(G) {
+  const a = G.auction;
+  if (!a) return;
+  // Убираем пасовавших из bidders (кроме лидера, если он один)
+  a.bidders = a.bidders.filter(id => !a.passed.includes(id));
+
+  if (a.bidders.length === 0) {
+    finishAuction(G);
+    return;
+  }
+  if (a.bidders.length === 1 && a.highBidderId) {
+    // Лидер остался один — победа
+    finishAuction(G);
+    return;
+  }
+  if (a.bidders.length === 1 && !a.highBidderId) {
+    // Остался один игрок без ставки — он должен поставить $10 или пас
+    a.currentIdx = 0;
+    touchDeadline(G, 20);
+    return;
+  }
+  // Ищем следующего в списке, пропуская лидера, если есть другие
+  let next = (a.currentIdx + 1) % a.bidders.length;
+  if (a.bidders[next] === a.highBidderId && a.bidders.length > 1) {
+    next = (next + 1) % a.bidders.length;
+  }
+  a.currentIdx = next;
+  touchDeadline(G, 20);
+}
+
+function finishAuction(G) {
+  const a = G.auction;
+  if (!a) return;
+  const tile = BOARD[a.tileId];
+  if (a.highBidderId && a.highBid >= 10) {
+    const winner = getPlayer(G, a.highBidderId);
+    if (winner && winner.money >= a.highBid) {
+      winner.money -= a.highBid;
+      G.tiles[a.tileId].ownerId = winner.id;
+      winner.properties.push(a.tileId);
+      addLog(G, `🔨 <b>${esc(winner.name)}</b> выигрывает «${esc(tile.name)}» за <b>$${a.highBid}</b>!`);
+    } else {
+      addLog(G, `Аукцион на «${esc(tile.name)}» отменён (недостаточно средств).`);
+    }
+  } else {
+    addLog(G, `Аукцион на «${esc(tile.name)}» завершён без продажи.`);
+  }
+  G.auction = null;
+  G.phaseStep = 'end';
+  const cp = curPlayer(G);
+  if (cp.inJail) {
+    // Если пришли сюда из тюрьмы — ход завершён
+  } else if (G.doublesCount > 0 && G.doublesCount < 3) {
+    G.phaseStep = 'roll';
+    G.hasRolled = false;
+  }
+  touchDeadline(G, 60);
+}
+
+/* ==================== КАРТОЧКИ ==================== */
+function drawCard(G, p, deckType) {
+  const key = deckType === 'chance' ? 'chanceDeck' : 'chestDeck';
   const cards = deckType === 'chance' ? CHANCE_CARDS : CHEST_CARDS;
-  const idx = G[deckKey][0];
-  G[deckKey].push(G[deckKey].shift()); // в конец колоды
+  const idx = G[key].shift();
+  G[key].push(idx);
   const card = cards[idx];
-  G.pendingCard = { playerId: player.id, deckType, text: card.text, effect: card };
+  G.pendingCard = { playerId: p.id, deckType, text: card.text, effect: card };
   G.phaseStep = 'card';
+  state.modal = null;
+  touchDeadline(G, 30);
 }
 
-function applyCardEffect(G, playerId, card) {
-  const p = getPlayer(G, playerId);
+function applyCard(G, pid, card) {
+  const p = getPlayer(G, pid);
   if (!p || p.bankrupt) return;
-
   if (card.type === 'money') {
-    if (card.amount > 0) receiveMoney(G, p.id, card.amount);
-    else payMoney(G, p.id, -card.amount, null);
+    if (card.amount > 0) {
+      receive(G, pid, card.amount);
+      addLog(G, `💵 <b>${esc(p.name)}</b> получает <b>$${card.amount}</b> по карте.`);
+    } else {
+      addLog(G, `💸 <b>${esc(p.name)}</b> платит <b>$${-card.amount}</b> по карте.`);
+      payTo(G, pid, -card.amount, null);
+    }
   } else if (card.type === 'move') {
     const target = card.pos;
     if (target < p.position) {
-      receiveMoney(G, p.id, GO_SALARY);
-      addLog(G, `${p.name} проходит СТАРТ и получает $${GO_SALARY}.`);
+      receive(G, pid, GO_SALARY);
+      addLog(G, `🏁 <b>${esc(p.name)}</b> проходит СТАРТ (+$${GO_SALARY}).`);
     }
     p.position = target;
+    addLog(G, `➡️ <b>${esc(p.name)}</b> перемещается на «${esc(BOARD[target].name)}».`);
     resolveLanding(G, p);
   } else if (card.type === 'back') {
     p.position = (p.position - card.steps + 40) % 40;
+    addLog(G, `⬅️ <b>${esc(p.name)}</b> отступает на ${card.steps} клетки.`);
     resolveLanding(G, p);
   } else if (card.type === 'go-jail') {
     sendToJail(G, p);
   } else if (card.type === 'jail-card') {
     p.jailCards++;
-    addLog(G, `${p.name} получает карту выхода из тюрьмы.`);
+    addLog(G, `🎫 <b>${esc(p.name)}</b> получает карту выхода из тюрьмы.`);
   } else if (card.type === 'repair') {
     let total = 0;
     for (const id of p.properties) {
@@ -566,27 +773,27 @@ function applyCardEffect(G, playerId, card) {
       else total += h * card.house;
     }
     if (total > 0) {
-      addLog(G, `${p.name} платит за ремонт $${total}.`);
-      payMoney(G, p.id, total, null);
+      addLog(G, `🔧 <b>${esc(p.name)}</b> платит за ремонт <b>$${total}</b>.`);
+      payTo(G, pid, total, null);
     }
   } else if (card.type === 'pay-each') {
     for (const other of G.players) {
-      if (other.id !== p.id && !other.bankrupt) {
+      if (other.id !== pid && !other.bankrupt) {
         if (p.money < card.amount) break;
         p.money -= card.amount;
         other.money += card.amount;
       }
     }
-    addLog(G, `${p.name} заплатил по $${card.amount} каждому игроку.`);
+    addLog(G, `👔 <b>${esc(p.name)}</b> платит по $${card.amount} каждому игроку.`);
   } else if (card.type === 'collect-each') {
     for (const other of G.players) {
-      if (other.id !== p.id && !other.bankrupt) {
+      if (other.id !== pid && !other.bankrupt) {
         const take = Math.min(other.money, card.amount);
         other.money -= take;
         p.money += take;
       }
     }
-    addLog(G, `${p.name} собрал по $${card.amount} с каждого игрока.`);
+    addLog(G, `🎂 <b>${esc(p.name)}</b> собирает по $${card.amount} с каждого.`);
   } else if (card.type === 'nearest') {
     let pos = p.position;
     for (let i = 1; i <= 40; i++) {
@@ -594,147 +801,136 @@ function applyCardEffect(G, playerId, card) {
       if (BOARD[n].type === card.target) { pos = n; break; }
     }
     if (pos < p.position) {
-      receiveMoney(G, p.id, GO_SALARY);
+      receive(G, pid, GO_SALARY);
+      addLog(G, `🏁 <b>${esc(p.name)}</b> проходит СТАРТ (+$${GO_SALARY}).`);
     }
     p.position = pos;
+    addLog(G, `➡️ <b>${esc(p.name)}</b> перемещается на «${esc(BOARD[pos].name)}».`);
     const ts = G.tiles[pos];
-    if (ts.ownerId && ts.ownerId !== p.id && !ts.mortgaged) {
+    if (ts.ownerId && ts.ownerId !== pid && !ts.mortgaged) {
       const owner = getPlayer(G, ts.ownerId);
       if (owner) {
         const diceSum = (G.dice?.[0] || 0) + (G.dice?.[1] || 0) || 7;
-        const rent = calcRent(G, pos, diceSum, card.target === 'utility' ? card.mult : undefined);
-        const finalRent = card.target === 'railroad' ? rent * card.mult : rent;
-        addLog(G, `${p.name} платит ренту $${finalRent} игроку ${owner.name}.`);
-        payMoney(G, p.id, finalRent, owner.id);
+        let rent = calcRent(G, pos, diceSum, card.target === 'utility' ? card.mult : null);
+        if (card.target === 'railroad') rent *= card.mult;
+        addLog(G, `💸 <b>${esc(p.name)}</b> платит ренту <b>$${rent}</b> игроку ${esc(owner.name)}.`);
+        payTo(G, pid, rent, owner.id);
       }
     } else if (!ts.ownerId) {
-      G.pendingBuy = { playerId: p.id, tileId: pos };
+      G.pendingBuy = { playerId: pid, tileId: pos };
       G.phaseStep = 'buy-decision';
+      touchDeadline(G, 30);
     }
   }
 }
 
-/* ==================== АУКЦИОН ==================== */
-function startAuction(G, tileId) {
-  const activeIds = G.players.filter(p => !p.bankrupt).map(p => p.id);
-  const idx = activeIds.indexOf(currentPlayer(G).id);
-  const ordered = [...activeIds.slice(idx + 1), ...activeIds.slice(0, idx + 1)];
-  G.auction = {
-    tileId,
-    activeIds: ordered,
-    passedIds: [],
-    highBid: 0,
-    highBidderId: null,
-    currentBidderIndex: 0,
-  };
-  G.phaseStep = 'auction';
-  addLog(G, `Аукцион на «${BOARD[tileId].name}»! Начальная ставка $10.`);
-}
+/* ==================== ПРИЗЕМЛЕНИЕ ==================== */
+function resolveLanding(G, p) {
+  const tile = BOARD[p.position];
+  const ts = G.tiles[p.position];
+  G.pendingBuy = null;
 
-function handleAuctionBid(G, playerId, amount) {
-  const a = G.auction;
-  if (!a) return;
-  if (a.activeIds[a.currentBidderIndex] !== playerId) return;
-  const p = getPlayer(G, playerId);
-  if (!p || amount > p.money || amount <= a.highBid) return;
-
-  a.highBid = amount;
-  a.highBidderId = playerId;
-  addLog(G, `${p.name} ставит $${amount}.`);
-  advanceAuctionBidder(G, false);
-}
-
-function handleAuctionPass(G, playerId) {
-  const a = G.auction;
-  if (!a) return;
-  if (a.activeIds[a.currentBidderIndex] !== playerId) return;
-  const p = getPlayer(G, playerId);
-  if (!a.highBidderId) {
-    // Если никто не ставил, просто исключаем из активных
-  }
-  a.passedIds.push(playerId);
-  addLog(G, `${p.name} пасует.`);
-  advanceAuctionBidder(G, true);
-}
-
-function advanceAuctionBidder(G, fromPass) {
-  const a = G.auction;
-  a.activeIds = a.activeIds.filter(id => !a.passedIds.includes(id) || id === a.highBidderId);
-  a.passedIds = [];
-
-  if (a.activeIds.length === 0 || (a.activeIds.length === 1 && a.highBidderId)) {
-    // Завершаем аукцион
-    if (a.highBidderId) {
-      const winner = getPlayer(G, a.highBidderId);
-      winner.money -= a.highBid;
-      G.tiles[a.tileId].ownerId = winner.id;
-      winner.properties.push(a.tileId);
-      addLog(G, `${winner.name} выигрывает «${BOARD[a.tileId].name}» за $${a.highBid}!`);
-    } else {
-      addLog(G, `Аукцион на «${BOARD[a.tileId].name}» завершён без продажи.`);
+  if (tile.type === 'go') {
+    receive(G, p.id, GO_SALARY);
+    addLog(G, `🏁 <b>${esc(p.name)}</b> на СТАРТЕ (+$${GO_SALARY}).`);
+  } else if (['property','railroad','utility'].includes(tile.type)) {
+    if (!ts.ownerId) {
+      G.pendingBuy = { playerId: p.id, tileId: tile.id };
+      G.phaseStep = 'buy-decision';
+      touchDeadline(G, 30);
+    } else if (ts.ownerId !== p.id) {
+      const owner = getPlayer(G, ts.ownerId);
+      if (owner && !owner.bankrupt) {
+        if (ts.mortgaged) {
+          addLog(G, `🏦 «${esc(tile.name)}» в залоге — рента не взимается.`);
+        } else {
+          const dSum = (G.dice?.[0] || 0) + (G.dice?.[1] || 0) || 7;
+          const rent = calcRent(G, tile.id, dSum);
+          if (rent > 0) {
+            addLog(G, `💸 <b>${esc(p.name)}</b> платит ренту <b>$${rent}</b> игроку ${esc(owner.name)}.`);
+            payTo(G, p.id, rent, owner.id);
+          }
+        }
+      }
     }
-    G.auction = null;
-    G.phaseStep = 'end';
-    return;
+  } else if (tile.type === 'income-tax' || tile.type === 'luxury-tax') {
+    addLog(G, `💸 <b>${esc(p.name)}</b> платит налог <b>$${tile.tax}</b>.`);
+    payTo(G, p.id, tile.tax, null);
+  } else if (tile.type === 'go-to-jail') {
+    sendToJail(G, p);
+  } else if (tile.type === 'free-parking') {
+    if (G.variationJackpot && G.jackpot > 0) {
+      addLog(G, `🅿️ <b>${esc(p.name)}</b> забирает джекпот <b>$${G.jackpot}</b>!`);
+      receive(G, p.id, G.jackpot);
+      G.jackpot = 0;
+    }
+  } else if (tile.type === 'chance' || tile.type === 'chest') {
+    drawCard(G, p, tile.type);
   }
-
-  if (a.activeIds.length === 1) {
-    // Остался один — он выигрывает по текущей ставке (или $10)
-    a.highBidderId = a.activeIds[0];
-    if (a.highBid < 10) a.highBid = 10;
-    advanceAuctionBidder(G, false);
-    return;
-  }
-
-  // Переход к следующему активному
-  do {
-    a.currentBidderIndex = (a.currentBidderIndex + 1) % a.activeIds.length;
-  } while (false);
 }
 
-/* ==================== ДЕЙСТВИЯ ИГРОКА ==================== */
-function applyAction(G, playerId, action) {
-  const p = getPlayer(G, playerId);
+function moveBy(G, p, steps) {
+  const old = p.position;
+  const target = (old + steps) % 40;
+  if (target < old) {
+    receive(G, p.id, GO_SALARY);
+    addLog(G, `🏁 <b>${esc(p.name)}</b> проходит СТАРТ (+$${GO_SALARY}).`);
+  }
+  p.position = target;
+  resolveLanding(G, p);
+}
+
+/* ==================== ОБРАБОТКА ДЕЙСТВИЙ ==================== */
+function applyAction(G, pid, action) {
+  const p = getPlayer(G, pid);
   if (!p || p.bankrupt || G.phase === 'ended') return;
 
+  // Ролл
   if (action.type === 'roll') {
-    if (currentPlayer(G).id !== playerId || G.hasRolled) return;
+    if (curPlayer(G).id !== pid || G.hasRolled) return;
+    if (G.phaseStep !== 'roll' && G.phaseStep !== 'jail') return;
 
-    // Если игрок в тюрьме и не заплатил/не использовал карту — бросает на дубль
     const d1 = rollDie(), d2 = rollDie();
     G.dice = [d1, d2];
-    const isDouble = d1 === d2;
-    addLog(G, `${p.name} бросает ${d1} + ${d2} = ${d1 + d2}${isDouble ? ' (дубль)' : ''}.`);
+    const dbl = d1 === d2;
+    addLog(G, `🎲 <b>${esc(p.name)}</b> бросает ${d1} + ${d2} = <b>${d1+d2}</b>${dbl ? ' (дубль)' : ''}.`);
 
     if (p.inJail) {
       p.jailTurns++;
-      if (isDouble) {
-        addLog(G, `Дубль! ${p.name} выходит из тюрьмы.`);
+      if (dbl) {
         p.inJail = false;
         p.jailTurns = 0;
         G.hasRolled = true;
-        movePlayer(G, p, d1 + d2, true);
+        G.doublesCount = 0; // выход по дублю не даёт второго броска
+        G.phaseStep = 'action';
+        addLog(G, `🔓 Дубль! <b>${esc(p.name)}</b> выходит из тюрьмы.`);
+        moveBy(G, p, d1 + d2);
       } else if (p.jailTurns >= 3) {
-        addLog(G, `Третья неудачная попытка. ${p.name} платит $50 и выходит.`);
-        payMoney(G, p.id, JAIL_FINE, null);
+        addLog(G, `⏳ Третья попытка не удалась — <b>${esc(p.name)}</b> платит $${JAIL_FINE} и выходит.`);
+        G.hasRolled = true;
+        G.doublesCount = 0;
         p.inJail = false;
         p.jailTurns = 0;
-        G.hasRolled = true;
-        if (!G.pendingDebt) movePlayer(G, p, d1 + d2, false);
+        const paid = payTo(G, p.id, JAIL_FINE, null);
+        if (paid) {
+          G.phaseStep = 'action';
+          moveBy(G, p, d1 + d2);
+        }
       } else {
-        addLog(G, `Не дубль. ${p.name} остаётся в тюрьме.`);
-        G.phaseStep = 'end';
+        addLog(G, `🚔 Не дубль. <b>${esc(p.name)}</b> остаётся в тюрьме.`);
         G.hasRolled = true;
+        G.phaseStep = 'end';
+        touchDeadline(G, 60);
       }
       return;
     }
 
-    if (isDouble) {
+    if (dbl) {
       G.doublesCount++;
       if (G.doublesCount >= 3) {
-        addLog(G, `Три дубля подряд! ${p.name} отправляется в тюрьму.`);
-        sendToJail(G, p);
+        addLog(G, `🚨 Три дубля подряд — <b>${esc(p.name)}</b> едет в тюрьму!`);
         G.hasRolled = true;
+        sendToJail(G, p);
         return;
       }
     } else {
@@ -743,163 +939,215 @@ function applyAction(G, playerId, action) {
 
     G.hasRolled = true;
     G.phaseStep = 'action';
-    movePlayer(G, p, d1 + d2, false);
+    moveBy(G, p, d1 + d2);
+    return;
   }
 
-  else if (action.type === 'buy') {
-    if (G.phaseStep !== 'buy-decision' || !G.pendingBuy || G.pendingBuy.playerId !== playerId) return;
-    const tileId = G.pendingBuy.tileId;
-    const tile = BOARD[tileId];
-    if (p.money < tile.price) {
-      showError('Недостаточно денег — аукцион');
-      startAuction(G, tileId);
-      G.pendingBuy = null;
-      return;
-    }
-    p.money -= tile.price;
-    G.tiles[tileId].ownerId = p.id;
-    p.properties.push(tileId);
-    addLog(G, `${p.name} покупает «${tile.name}» за $${tile.price}.`);
-    G.pendingBuy = null;
-    G.phaseStep = 'action';
-  }
-
-  else if (action.type === 'decline-buy') {
-    if (G.phaseStep !== 'buy-decision' || !G.pendingBuy || G.pendingBuy.playerId !== playerId) return;
-    const tileId = G.pendingBuy.tileId;
-    G.pendingBuy = null;
-    startAuction(G, tileId);
-  }
-
-  else if (action.type === 'auction-bid') {
-    handleAuctionBid(G, playerId, action.amount);
-  }
-
-  else if (action.type === 'auction-pass') {
-    handleAuctionPass(G, playerId);
-  }
-
-  else if (action.type === 'ack-card') {
-    if (G.phaseStep !== 'card' || !G.pendingCard || G.pendingCard.playerId !== playerId) return;
-    const { effect } = G.pendingCard;
-    G.pendingCard = null;
-    G.phaseStep = 'action';
-    applyCardEffect(G, playerId, effect);
-  }
-
-  else if (action.type === 'jail-pay') {
-    if (currentPlayer(G).id !== playerId || !p.inJail || G.hasRolled) return;
-    if (p.money < JAIL_FINE) { showError('Недостаточно денег ($50)'); return; }
+  // Выход из тюрьмы за $50
+  if (action.type === 'jail-pay') {
+    if (curPlayer(G).id !== pid || !p.inJail || G.hasRolled) return;
+    if (p.money < JAIL_FINE) return showError('Недостаточно денег ($50)');
     p.money -= JAIL_FINE;
     if (G.variationJackpot) G.jackpot += JAIL_FINE;
     p.inJail = false;
     p.jailTurns = 0;
-    addLog(G, `${p.name} платит $50 и выходит из тюрьмы.`);
     G.phaseStep = 'roll';
+    touchDeadline(G, 60);
+    addLog(G, `💵 <b>${esc(p.name)}</b> платит $${JAIL_FINE} и выходит из тюрьмы.`);
+    return;
   }
 
-  else if (action.type === 'jail-card') {
-    if (currentPlayer(G).id !== playerId || !p.inJail || G.hasRolled) return;
+  // Карта выхода из тюрьмы
+  if (action.type === 'jail-card') {
+    if (curPlayer(G).id !== pid || !p.inJail || G.hasRolled) return;
     if (p.jailCards <= 0) return;
     p.jailCards--;
     p.inJail = false;
     p.jailTurns = 0;
-    addLog(G, `${p.name} использует карту выхода из тюрьмы.`);
     G.phaseStep = 'roll';
+    touchDeadline(G, 60);
+    addLog(G, `🎫 <b>${esc(p.name)}</b> использует карту выхода.`);
+    return;
   }
 
-  else if (action.type === 'end-turn') {
-    if (currentPlayer(G).id !== playerId) return;
-    if (!G.hasRolled && !p.inJail) return;
-    if (G.pendingDebt || G.pendingCard || G.auction || (G.phaseStep === 'buy-decision' && G.pendingBuy)) return;
-    if (G.dice && G.dice[0] === G.dice[1] && !p.inJail && G.doublesCount > 0 && G.doublesCount < 3) {
-      // Дубль — ходит ещё раз
-      G.hasRolled = false;
-      G.phaseStep = 'roll';
-      G.turnDeadline = Date.now() + 60000;
+  // Покупка
+  if (action.type === 'buy') {
+    if (G.phaseStep !== 'buy-decision' || !G.pendingBuy || G.pendingBuy.playerId !== pid) return;
+    const tid = G.pendingBuy.tileId, tile = BOARD[tid];
+    if (p.money < tile.price) {
+      G.pendingBuy = null;
+      startAuction(G, tid);
       return;
     }
-    if (p.inJail) {
-      nextActivePlayer(G);
-    } else {
-      nextActivePlayer(G);
-    }
+    p.money -= tile.price;
+    G.tiles[tid].ownerId = p.id;
+    p.properties.push(tid);
+    addLog(G, `🏠 <b>${esc(p.name)}</b> покупает «${esc(tile.name)}» за <b>$${tile.price}</b>.`);
+    G.pendingBuy = null;
+    afterActionResolved(G, p);
+    return;
   }
 
-  else if (action.type === 'build') {
-    if (currentPlayer(G).id !== playerId) return;
-    const tileId = action.tileId;
-    const tile = BOARD[tileId], ts = G.tiles[tileId];
-    if (ts.ownerId !== playerId || ts.mortgaged || tile.type !== 'property') return;
-    if (!ownsFullGroup(G, playerId, tile.group)) return;
-    if (ts.houses >= 5) return;
-    // Проверка равномерности: на всех клетках группы должно быть >= ts.houses
+  if (action.type === 'decline-buy') {
+    if (G.phaseStep !== 'buy-decision' || !G.pendingBuy || G.pendingBuy.playerId !== pid) return;
+    const tid = G.pendingBuy.tileId;
+    G.pendingBuy = null;
+    addLog(G, `🙅 <b>${esc(p.name)}</b> отказывается от покупки «${esc(BOARD[tid].name)}».`);
+    startAuction(G, tid);
+    return;
+  }
+
+  // Аукцион
+  if (action.type === 'auction-bid') {
+    const a = G.auction;
+    if (!a) return;
+    const curId = a.bidders[a.currentIdx];
+    if (curId !== pid) return;
+    const amount = Math.floor(action.amount);
+    if (!amount || amount <= a.highBid || amount > p.money) return;
+    a.highBid = amount;
+    a.highBidderId = pid;
+    addLog(G, `🔨 <b>${esc(p.name)}</b> ставит <b>$${amount}</b>.`);
+    auctionNext(G);
+    return;
+  }
+
+  if (action.type === 'auction-pass') {
+    const a = G.auction;
+    if (!a) return;
+    const curId = a.bidders[a.currentIdx];
+    if (curId !== pid) return;
+    addLog(G, `🙅 <b>${esc(p.name)}</b> пасует.`);
+    if (a.highBidderId === pid) {
+      // Лидер не может пасовать, если он уже поставил — просто пропускаем
+      a.passed.push(pid);
+      // Удалим лидера из активных и сбросим лидерство? Нет, по правилам если поставил, то уже не пасует.
+      // Защита: не даём пасовать лидеру, если только он не хочет сбросить? В Monopoly пасовать может, но тогда ставка сгорает? Упростим: запрет паса лидеру.
+      a.passed.pop();
+      return showError('Нельзя пасовать после ставки');
+    }
+    a.passed.push(pid);
+    auctionNext(G);
+    return;
+  }
+
+  // Карточка
+  if (action.type === 'ack-card') {
+    if (G.phaseStep !== 'card' || !G.pendingCard || G.pendingCard.playerId !== pid) return;
+    const eff = G.pendingCard.effect;
+    G.pendingCard = null;
+    G.phaseStep = 'action';
+    applyCard(G, pid, eff);
+    return;
+  }
+
+  // Конец хода
+  if (action.type === 'end-turn') {
+    if (curPlayer(G).id !== pid) return;
+    if (G.pendingDebt || G.pendingCard || G.auction || G.pendingBuy || G.pendingTrade) return;
+    if (!G.hasRolled && !p.inJail) return;
+    if (p.inJail && G.phaseStep === 'jail') {
+      // Игрок в тюрьме может завершить ход, если не хочет платить/бросать? Обычно должен бросить.
+      // Разрешим завершить, если уже бросал (hasRolled)
+      if (!G.hasRolled) return;
+    }
+    if (!p.inJail && G.doublesCount > 0 && G.doublesCount < 3) {
+      G.hasRolled = false;
+      G.phaseStep = 'roll';
+      touchDeadline(G, 60);
+      return;
+    }
+    nextPlayer(G);
+    return;
+  }
+
+  // Управление имуществом
+  if (action.type === 'build') {
+    if (G.pendingDebt) return showError('Сначала погасите долг');
+    const tid = action.tileId, tile = BOARD[tid], ts = G.tiles[tid];
+    if (ts.ownerId !== pid || ts.mortgaged || tile.type !== 'property') return;
+    if (!ownsFullGroup(G, pid, tile.group) || ts.houses >= 5) return;
     const groupIds = BOARD.filter(t => t.group === tile.group).map(t => t.id);
+    if (groupIds.some(id => G.tiles[id].mortgaged)) return showError('В группе есть заложенные участки');
     const minH = Math.min(...groupIds.map(id => G.tiles[id].houses));
-    if (ts.houses > minH) return;
-    if (p.money < tile.houseCost) { showError('Недостаточно денег'); return; }
+    if (ts.houses > minH) return showError('Стройте равномерно');
+    if (p.money < tile.houseCost) return showError('Недостаточно денег');
     p.money -= tile.houseCost;
     ts.houses++;
-    addLog(G, `${p.name} строит ${ts.houses === 5 ? 'отель' : 'дом'} на «${tile.name}».`);
+    addLog(G, `🏗 <b>${esc(p.name)}</b> строит ${ts.houses === 5 ? 'отель' : 'дом'} на «${esc(tile.name)}».`);
+    return;
   }
 
-  else if (action.type === 'sell-house') {
-    if (currentPlayer(G).id !== playerId) return;
-    const tileId = action.tileId;
-    const tile = BOARD[tileId], ts = G.tiles[tileId];
-    if (ts.ownerId !== playerId || ts.houses <= 0) return;
+  if (action.type === 'sell-house') {
+    const tid = action.tileId, tile = BOARD[tid], ts = G.tiles[tid];
+    if (ts.ownerId !== pid || ts.houses <= 0) return;
     const groupIds = BOARD.filter(t => t.group === tile.group).map(t => t.id);
     const maxH = Math.max(...groupIds.map(id => G.tiles[id].houses));
-    if (ts.houses < maxH) return;
+    if (ts.houses < maxH) return showError('Продавайте равномерно');
     ts.houses--;
-    p.money += Math.floor(tile.houseCost / 2);
-    addLog(G, `${p.name} продаёт дом на «${tile.name}» за $${Math.floor(tile.houseCost / 2)}.`);
-    if (G.pendingDebt && G.pendingDebt.playerId === playerId) resolvePendingDebt(G);
+    const refund = Math.floor(tile.houseCost / 2);
+    p.money += refund;
+    addLog(G, `🧱 <b>${esc(p.name)}</b> продаёт дом на «${esc(tile.name)}» за $${refund}.`);
+    if (G.pendingDebt && G.pendingDebt.playerId === pid) resolveDebt(G);
+    return;
   }
 
-  else if (action.type === 'mortgage') {
-    const tileId = action.tileId;
-    const tile = BOARD[tileId], ts = G.tiles[tileId];
-    if (ts.ownerId !== playerId || ts.mortgaged || ts.houses > 0) return;
+  if (action.type === 'mortgage') {
+    const tid = action.tileId, tile = BOARD[tid], ts = G.tiles[tid];
+    if (ts.ownerId !== pid || ts.mortgaged) return;
+    if (tile.type === 'property') {
+      const groupIds = BOARD.filter(t => t.group === tile.group).map(t => t.id);
+      if (groupIds.some(id => G.tiles[id].houses > 0)) return showError('Сначала продайте дома в группе');
+    }
     ts.mortgaged = true;
     p.money += tile.mortgage;
-    addLog(G, `${p.name} закладывает «${tile.name}» за $${tile.mortgage}.`);
-    if (G.pendingDebt && G.pendingDebt.playerId === playerId) resolvePendingDebt(G);
+    addLog(G, `🏦 <b>${esc(p.name)}</b> закладывает «${esc(tile.name)}» за $${tile.mortgage}.`);
+    if (G.pendingDebt && G.pendingDebt.playerId === pid) resolveDebt(G);
+    return;
   }
 
-  else if (action.type === 'unmortgage') {
-    const tileId = action.tileId;
-    const tile = BOARD[tileId], ts = G.tiles[tileId];
-    if (ts.ownerId !== playerId || !ts.mortgaged) return;
+  if (action.type === 'unmortgage') {
+    if (G.pendingDebt) return showError('Сначала погасите долг');
+    const tid = action.tileId, tile = BOARD[tid], ts = G.tiles[tid];
+    if (ts.ownerId !== pid || !ts.mortgaged) return;
     const cost = Math.ceil(tile.mortgage * 1.1);
-    if (p.money < cost) { showError('Недостаточно денег'); return; }
+    if (p.money < cost) return showError('Недостаточно денег');
     p.money -= cost;
     ts.mortgaged = false;
-    addLog(G, `${p.name} выкупает «${tile.name}» за $${cost}.`);
+    addLog(G, `🏦 <b>${esc(p.name)}</b> выкупает «${esc(tile.name)}» за $${cost}.`);
+    return;
   }
 
-  else if (action.type === 'declare-bankrupt') {
-    if (G.pendingDebt && G.pendingDebt.playerId === playerId) {
-      declareBankrupt(G, playerId);
-    }
+  // Банкротство
+  if (action.type === 'bankrupt') {
+    if (!G.pendingDebt || G.pendingDebt.playerId !== pid) return;
+    declareBankrupt(G, pid);
+    return;
   }
 
-  else if (action.type === 'propose-trade') {
-    const { toId, offerMoney, requestMoney, offerProps, requestProps } = action;
-    const target = getPlayer(G, toId);
-    if (!target || target.bankrupt || toId === playerId) return;
-    const cleanOffer = offerProps.filter(id => G.tiles[id].ownerId === playerId && G.tiles[id].houses === 0);
-    const cleanReq = requestProps.filter(id => G.tiles[id].ownerId === toId && G.tiles[id].houses === 0);
-    if (p.money < offerMoney || target.money < requestMoney) { showError('Недостаточно денег для сделки'); return; }
-    G.pendingTrade = { fromId: playerId, toId, offerMoney, requestMoney, offerProps: cleanOffer, requestProps: cleanReq };
-    addLog(G, `${p.name} предлагает сделку игроку ${target.name}.`);
+  // Торговля
+  if (action.type === 'propose-trade') {
+    if (G.pendingDebt || G.auction || G.pendingCard || G.pendingBuy) return showError('Сейчас нельзя торговать');
+    const to = getPlayer(G, action.toId);
+    if (!to || to.bankrupt || to.id === pid) return;
+    if (p.money < action.offerMoney || to.money < action.requestMoney) return showError('Недостаточно денег');
+    const offerProps = action.offerProps.filter(id => G.tiles[id].ownerId === pid && G.tiles[id].houses === 0);
+    const reqProps = action.requestProps.filter(id => G.tiles[id].ownerId === to.id && G.tiles[id].houses === 0);
+    G.pendingTrade = {
+      fromId: pid, toId: to.id,
+      offerMoney: action.offerMoney, requestMoney: action.requestMoney,
+      offerProps, requestProps: reqProps,
+    };
+    touchDeadline(G, 60);
+    addLog(G, `🤝 <b>${esc(p.name)}</b> предлагает сделку <b>${esc(to.name)}</b>.`);
+    return;
   }
 
-  else if (action.type === 'respond-trade') {
-    if (!G.pendingTrade || G.pendingTrade.toId !== playerId) return;
+  if (action.type === 'respond-trade') {
+    if (!G.pendingTrade || G.pendingTrade.toId !== pid) return;
     const t = G.pendingTrade;
     const from = getPlayer(G, t.fromId), to = getPlayer(G, t.toId);
-    if (action.accept && from && to && from.money >= t.offerMoney && to.money >= t.requestMoney) {
+    if (action.accept && from && to) {
       from.money -= t.offerMoney; to.money += t.offerMoney;
       to.money -= t.requestMoney; from.money += t.requestMoney;
       for (const id of t.offerProps) {
@@ -912,52 +1160,49 @@ function applyAction(G, playerId, action) {
         to.properties = to.properties.filter(x => x !== id);
         from.properties.push(id);
       }
-      addLog(G, `Сделка между ${from.name} и ${to.name} заключена!`);
+      addLog(G, `🤝 Сделка между <b>${esc(from.name)}</b> и <b>${esc(to.name)}</b> заключена!`);
     } else {
-      addLog(G, `${to?.name || 'Игрок'} отклонил сделку.`);
+      addLog(G, `❌ <b>${esc(to?.name || 'Игрок')}</b> отклонил сделку.`);
     }
     G.pendingTrade = null;
+    return;
   }
-}
 
-function movePlayer(G, player, steps, passedGoAlready) {
-  const oldPos = player.position;
-  const newPos = (oldPos + steps) % 40;
-  if (!passedGoAlready && newPos < oldPos) {
-    receiveMoney(G, player.id, GO_SALARY);
-    addLog(G, `${player.name} проходит СТАРТ и получает $${GO_SALARY}.`);
+  if (action.type === 'cancel-trade') {
+    if (G.pendingTrade && G.pendingTrade.fromId === pid) {
+      G.pendingTrade = null;
+      addLog(G, `↩️ <b>${esc(p.name)}</b> отменил предложение.`);
+    }
+    return;
   }
-  player.position = newPos;
-  resolveLanding(G, player);
 }
 
 /* ==================== СЕТЬ (TRYSTERO) ==================== */
 function startAsHost(name, avatar) {
   const code = genCode();
   room = joinRoom({ appId: APP_ID }, code);
-  isHost = true;
+  state.isHost = true;
   state.roomCode = code;
   state.myId = room.selfId;
-  state.screen = 'host';
+  state.screen = 'lobby';
+  hostId = room.selfId;
 
-  const [sendMsg, getMsg] = room.makeAction('msg');
-  roomApi = { sendMsg, getMsg };
+  const [send, get] = room.makeAction('msg');
+  sendMsg = send;
 
-  // Временное состояние лобби
   state.G = {
     phase: 'lobby',
-    mode: state.mode,
     variationJackpot: state.variationJackpot,
     players: [{
-      id: room.selfId, name, avatar, color: PLAYER_COLORS[0],
-      money: STARTING_MONEY, position: 0, inJail: false, jailTurns: 0,
+      id: room.selfId, name, avatar, color: PCOLORS[0],
+      money: START_MONEY, position: 0, inJail: false, jailTurns: 0,
       properties: [], jailCards: 0, bankrupt: false, isHost: true, connected: true, ready: true,
     }],
     tiles: BOARD.map(() => ({ ownerId: null, mortgaged: false, houses: 0 })),
-    log: [], chat: [],
+    log: [],
   };
 
-  getMsg((raw, peerId) => {
+  get((raw, peerId) => {
     const msg = raw;
     if (!state.G) return;
 
@@ -966,143 +1211,124 @@ function startAsHost(name, avatar) {
         const ex = state.G.players.find(p => p.id === peerId);
         if (ex) {
           ex.name = (msg.name || 'Игрок').slice(0, 20);
-          ex.avatar = msg.avatar; ex.connected = true;
-          sendMsg({ type: 'welcome', playerId: peerId, G: state.G }, peerId);
-          broadcastLobby();
+          ex.avatar = msg.avatar || AVATARS[0];
+          ex.connected = true;
+          send({ type: 'welcome', playerId: peerId, G: state.G }, peerId);
+          send({ type: 'lobby-state', G: state.G });
+          renderLobbyDynamic();
           return;
         }
         if (state.G.players.length >= MAX_PLAYERS) {
-          sendMsg({ type: 'error', message: 'Комната заполнена' }, peerId);
+          send({ type: 'error', message: 'Комната заполнена' }, peerId);
           return;
         }
         const idx = state.G.players.length;
         state.G.players.push({
-          id: peerId, name: (msg.name || 'Игрок').slice(0, 20), avatar: msg.avatar,
-          color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
-          money: STARTING_MONEY, position: 0, inJail: false, jailTurns: 0,
+          id: peerId, name: (msg.name || 'Игрок').slice(0, 20),
+          avatar: msg.avatar || AVATARS[0], color: PCOLORS[idx % PCOLORS.length],
+          money: START_MONEY, position: 0, inJail: false, jailTurns: 0,
           properties: [], jailCards: 0, bankrupt: false, isHost: false, connected: true, ready: false,
         });
-        sendMsg({ type: 'welcome', playerId: peerId, G: state.G }, peerId);
-        broadcastLobby();
+        send({ type: 'welcome', playerId: peerId, G: state.G }, peerId);
+        send({ type: 'lobby-state', G: state.G });
+        renderLobbyDynamic();
+      } else if (msg.type === 'ready') {
+        const p = state.G.players.find(x => x.id === peerId);
+        if (p) { p.ready = !!msg.ready; send({ type: 'lobby-state', G: state.G }); renderLobbyDynamic(); }
       } else if (msg.type === 'chat') {
         const p = state.G.players.find(x => x.id === peerId);
         if (!p) return;
-        const cm = { id: Date.now()+'-'+Math.random(), fromId: peerId, fromName: p.name, avatar: p.avatar, text: (msg.text||'').slice(0,300) };
+        const cm = { id: Date.now()+Math.random(), fromId: peerId, fromName: p.name, avatar: p.avatar, text: (msg.text || '').slice(0, 300) };
         state.chat.push(cm);
-        sendMsg({ type: 'chat', message: cm });
-        render();
-      } else if (msg.type === 'ready') {
-        const p = state.G.players.find(x => x.id === peerId);
-        if (p) { p.ready = !!msg.ready; broadcastLobby(); }
-      } else if (msg.type === 'start-game') {
-        // Переход к игре
-        const g = createInitialGame(state.G.players, msg.mode || 'classic', msg.variationJackpot);
-        state.G = g;
-        state.screen = 'game';
-        broadcastState();
+        send({ type: 'chat', message: cm });
+        appendChatMsg(cm);
       }
     } else {
       // В игре
       if (msg.type === 'action') {
-        const prevPos = currentPlayer(state.G)?.position;
         applyAction(state.G, peerId, msg.action);
-        state.G.turnDeadline = Date.now() + 60000;
-        broadcastState();
+        send({ type: 'state', G: state.G });
+        updateGameUI();
       } else if (msg.type === 'chat') {
         const p = getPlayer(state.G, peerId);
         if (!p) return;
-        const cm = { id: Date.now()+'-'+Math.random(), fromId: peerId, fromName: p.name, avatar: p.avatar, text: (msg.text||'').slice(0,300) };
+        const cm = { id: Date.now()+Math.random(), fromId: peerId, fromName: p.name, avatar: p.avatar, text: (msg.text || '').slice(0, 300) };
         state.chat.push(cm);
-        sendMsg({ type: 'chat', message: cm });
-        render();
+        send({ type: 'chat', message: cm });
+        appendChatMsg(cm);
       }
     }
   });
 
   room.onPeerLeave(peerId => {
+    if (!state.G) return;
     if (state.G.phase === 'lobby') {
       const p = state.G.players.find(x => x.id === peerId);
-      if (p) { p.connected = false; broadcastLobby(); }
+      if (p) { p.connected = false; send({ type: 'lobby-state', G: state.G }); renderLobbyDynamic(); }
     } else {
       const p = getPlayer(state.G, peerId);
-      if (p) { addLog(state.G, `${p.name} отключился.`); broadcastState(); }
+      if (p && !p.bankrupt) {
+        addLog(state.G, `⚠️ <b>${esc(p.name)}</b> отключился.`);
+        send({ type: 'state', G: state.G });
+        updateGameUI();
+      }
     }
   });
 
-  function broadcastLobby() {
-    sendMsg({ type: 'lobby-state', G: state.G });
-    render();
-  }
-  function broadcastState() {
-    sendMsg({ type: 'state', G: state.G });
-    render();
-  }
-
-  // Таймер хода (только у хоста)
-  setInterval(() => {
-    if (isHost && state.G && state.G.phase === 'playing' && state.G.phaseStep !== 'ended' && !state.G.pendingDebt && !state.G.pendingTrade) {
-      if (Date.now() > state.G.turnDeadline) {
-        const cp = currentPlayer(state.G);
-        if (cp) {
-          if (!state.G.hasRolled && state.G.phaseStep === 'roll' && !cp.inJail) {
-            applyAction(state.G, cp.id, { type: 'roll' });
-          }
-          if (state.G.phaseStep !== 'auction' && !state.G.pendingCard && state.G.phaseStep !== 'buy-decision') {
-            nextActivePlayer(state.G);
-          }
-          state.G.turnDeadline = Date.now() + 60000;
-          broadcastState();
-        }
-      }
-    }
-  }, 1000);
-
+  startHostTicker();
   render();
 }
 
 function joinAsGuest(code, name, avatar) {
   room = joinRoom({ appId: APP_ID }, code.toUpperCase());
-  isHost = false;
+  state.isHost = false;
   state.roomCode = code.toUpperCase();
   state.myId = room.selfId;
+  hostId = null;
 
-  const [sendMsg, getMsg] = room.makeAction('msg');
-  roomApi = { sendMsg, getMsg };
+  const [send, get] = room.makeAction('msg');
+  sendMsg = send;
 
-  let joined = false, hostId = null;
-  const interval = setInterval(() => {
-    if (joined) return;
+  let joined = false;
+  joinInterval = setInterval(() => {
+    if (joined || !room) return;
     const peers = Object.keys(room.getPeers());
-    if (peers.length > 0) sendMsg({ type: 'join', name, avatar });
+    if (peers.length > 0) send({ type: 'join', name, avatar });
   }, 500);
-  const timeout = setTimeout(() => {
-    if (!joined) {
-      clearInterval(interval);
-      room.leave();
+
+  setTimeout(() => {
+    if (!joined && state.screen === 'home') {
+      clearInterval(joinInterval);
+      try { room?.leave(); } catch {}
+      room = null;
       showError('Не удалось подключиться к комнате');
-      state.screen = 'home'; render();
+      render();
     }
   }, 15000);
 
-  getMsg((raw, peerId) => {
+  get((raw, peerId) => {
     const msg = raw;
     if (msg.type === 'welcome') {
-      joined = true; hostId = peerId;
-      clearInterval(interval); clearTimeout(timeout);
+      joined = true;
+      hostId = peerId;
+      clearInterval(joinInterval);
       state.G = msg.G;
       state.myId = msg.playerId;
-      state.screen = 'guest';
+      state.screen = 'lobby';
       render();
     } else if (msg.type === 'lobby-state') {
       state.G = msg.G;
-      render();
+      if (state.screen === 'lobby') renderLobbyDynamic();
+      else if (state.G.phase === 'playing') { state.screen = 'game'; render(); }
     } else if (msg.type === 'state') {
+      const wasLobby = state.screen !== 'game';
       state.G = msg.G;
       state.screen = 'game';
-      render();
+      if (wasLobby) render();
+      else updateGameUI();
     } else if (msg.type === 'chat') {
       state.chat.push(msg.message);
-      render();
+      appendChatMsg(msg.message);
     } else if (msg.type === 'error') {
       showError(msg.message);
     }
@@ -1110,155 +1336,104 @@ function joinAsGuest(code, name, avatar) {
 
   room.onPeerLeave(peerId => {
     if (peerId === hostId) {
-      clearInterval(interval); clearTimeout(timeout);
-      room.leave();
-      showError('Хост закрыл комнату');
+      clearInterval(joinInterval);
+      try { room?.leave(); } catch {}
       resetToHome();
+      showError('Хост закрыл комнату');
     }
   });
+
+  render();
 }
 
 function dispatchAction(action) {
-  if (isHost) {
+  if (!state.G || state.G.phase === 'ended') return;
+  if (state.isHost) {
     applyAction(state.G, state.myId, action);
-    state.G.turnDeadline = Date.now() + 60000;
-    roomApi.sendMsg({ type: 'state', G: state.G });
-    render();
-  } else {
-    roomApi.sendMsg({ type: 'action', action }, Object.keys(room.getPeers())[0]);
+    sendMsg?.({ type: 'state', G: state.G });
+    updateGameUI();
+  } else if (hostId) {
+    sendMsg?.({ type: 'action', action }, hostId);
   }
 }
 
 function sendChat(text) {
-  const p = state.G?.players?.find(x => x.id === state.myId);
+  if (!state.G || !text.trim()) return;
+  const p = getPlayer(state.G, state.myId);
   if (!p) return;
-  const cm = { id: Date.now()+'-'+Math.random(), fromId: state.myId, fromName: p.name, avatar: p.avatar, text: text.slice(0,300) };
+  const cm = { id: Date.now()+Math.random(), fromId: state.myId, fromName: p.name, avatar: p.avatar, text: text.trim().slice(0, 300) };
   state.chat.push(cm);
-  if (isHost) {
-    roomApi.sendMsg({ type: 'chat', message: cm });
-  } else {
-    roomApi.sendMsg({ type: 'chat', text }, Object.keys(room.getPeers())[0]);
+  appendChatMsg(cm);
+  if (state.isHost) {
+    sendMsg?.({ type: 'chat', message: cm });
+  } else if (hostId) {
+    sendMsg?.({ type: 'chat', text: cm.text }, hostId);
   }
-  render();
+}
+
+function startHostTicker() {
+  clearInterval(turnCheckInterval);
+  turnCheckInterval = setInterval(() => {
+    if (!state.isHost || !state.G || state.G.phase !== 'playing') return;
+    if (Date.now() < state.G.deadline) return;
+    const G = state.G;
+    const cp = curPlayer(G);
+
+    if (G.phaseStep === 'roll') {
+      applyAction(G, cp.id, { type: 'roll' });
+      sendMsg?.({ type: 'state', G });
+      updateGameUI();
+    } else if (G.phaseStep === 'jail') {
+      applyAction(G, cp.id, { type: 'roll' });
+      sendMsg?.({ type: 'state', G });
+      updateGameUI();
+    } else if (G.phaseStep === 'buy-decision' && G.pendingBuy) {
+      applyAction(G, G.pendingBuy.playerId, { type: 'decline-buy' });
+      sendMsg?.({ type: 'state', G });
+      updateGameUI();
+    } else if (G.phaseStep === 'card' && G.pendingCard) {
+      applyAction(G, G.pendingCard.playerId, { type: 'ack-card' });
+      sendMsg?.({ type: 'state', G });
+      updateGameUI();
+    } else if (G.auction) {
+      const bidder = G.auction.bidders[G.auction.currentIdx];
+      if (bidder) applyAction(G, bidder, { type: 'auction-pass' });
+      sendMsg?.({ type: 'state', G });
+      updateGameUI();
+    } else if (G.pendingTrade) {
+      applyAction(G, G.pendingTrade.toId, { type: 'respond-trade', accept: false });
+      sendMsg?.({ type: 'state', G });
+      updateGameUI();
+    } else if (G.pendingDebt) {
+      declareBankrupt(G, G.pendingDebt.playerId);
+      sendMsg?.({ type: 'state', G });
+      updateGameUI();
+    } else if (G.phaseStep === 'action' || G.phaseStep === 'end') {
+      nextPlayer(G);
+      sendMsg?.({ type: 'state', G });
+      updateGameUI();
+    } else {
+      touchDeadline(G, 30);
+    }
+  }, 1000);
 }
 
 function resetToHome() {
-  if (room) { try { room.leave(); } catch {} room = null; }
-  roomApi = null; isHost = false;
+  clearInterval(joinInterval);
+  try { room?.leave(); } catch {}
+  room = null; sendMsg = null; hostId = null;
   state.screen = 'home';
   state.G = null; state.chat = []; state.myId = null; state.roomCode = null;
-  state.showModal = null;
+  state.modal = null;
   render();
 }
 
-/* ==================== РЕНДЕР ==================== */
-const root = $('root');
-
-function render() {
-  if (state.screen === 'home') root.innerHTML = renderHome();
-  else if (state.screen === 'host' || state.screen === 'guest') root.innerHTML = renderLobby();
-  else if (state.screen === 'game') root.innerHTML = renderGame();
-
-  renderModalLayer();
-  attachHandlers();
-  updateTokens();
-  if (state.error) {
-    const t = document.createElement('div');
-    t.className = 'toast'; t.textContent = state.error;
-    document.body.appendChild(t);
-  }
-}
-
-function renderHome() {
-  const initRoom = new URLSearchParams(location.search).get('room') || '';
-  return `
-    <div class="center">
-      <div class="card">
-        <h1>🎩 Монополия Онлайн</h1>
-        <p class="muted">P2P-игра в браузере. Создайте комнату или войдите по коду.</p>
-        <div class="field">
-          <label>Ваше имя</label>
-          <input id="nameInput" value="${esc(state.name)}" placeholder="Например, Аня" maxlength="20">
-        </div>
-        <div class="field">
-          <label>Фишка</label>
-          <div class="avatars">
-            ${AVATARS.map(a => `<button type="button" class="avatar ${state.avatar===a?'selected':''}" data-avatar="${a}">${a}</button>`).join('')}
-          </div>
-        </div>
-        <div class="tabs">
-          <button id="tabCreate" class="${state.tab==='create'?'active':''}">Создать комнату</button>
-          <button id="tabJoin" class="${state.tab==='join'?'active':''}">Присоединиться</button>
-        </div>
-        ${state.tab==='join' ? `
-          <div class="field">
-            <label>Код комнаты</label>
-            <input id="codeInput" value="${esc(state.roomCodeInput || initRoom)}" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em;font-size:18px">
-          </div>` : ''}
-        ${state.tab==='create' ? `
-          <div class="field">
-            <label><input type="checkbox" id="varJackpot" ${state.variationJackpot?'checked':''} style="width:auto;margin-right:6px"> Вариация: джекпот на Бесплатной парковке</label>
-          </div>` : ''}
-        <button class="primary" id="submitBtn">${state.tab==='create'?'Создать комнату':'Войти'}</button>
-      </div>
-    </div>`;
-}
-
-function renderLobby() {
-  const G = state.G;
-  const code = state.roomCode;
-  const me = G.players.find(p => p.id === state.myId);
-  return `
-    <div class="lobby">
-      <h1>Лобби ${isHost?'(вы хост)':'(ожидание хоста)'}</h1>
-      <div class="room-code">
-        <span class="muted">Код комнаты:</span>
-        <span class="code">${code}</span>
-        <button class="ghost" id="copyLink">Скопировать ссылку</button>
-        ${isHost ? `
-          <label style="margin-left:auto;font-size:12px"><input type="checkbox" id="lobbyVarJackpot" ${state.variationJackpot?'checked':''} style="width:auto;margin-right:4px">Джекпот</label>
-        ` : ''}
-      </div>
-      <div class="cols">
-        <section class="panel">
-          <h2>Игроки (${G.players.length})</h2>
-          <ul class="players">
-            ${G.players.map(p => `
-              <li class="${p.connected===false?'offline':''}">
-                <span class="avatar-mini">${p.avatar}</span>
-                <span class="name">${esc(p.name)}</span>
-                ${p.isHost ? '<span class="badge">хост</span>' :
-                  `<span class="badge ${p.ready?'ok':''}">${p.ready?'готов':'ждёт'}</span>`}
-              </li>`).join('')}
-          </ul>
-          ${isHost ? `<button class="primary" id="startBtn">Начать игру</button>` :
-            (me ? `<button class="${me.ready?'ghost':'primary'}" id="readyBtn">${me.ready?'Отменить готовность':'Я готов'}</button>` : '')}
-        </section>
-        ${renderChatPanel()}
-      </div>
-      <button class="ghost danger" id="leaveBtn" style="margin-top:14px">${isHost?'Закрыть комнату':'Выйти'}</button>
-    </div>`;
-}
-
-function renderChatPanel() {
-  return `
-    <section class="panel">
-      <h2>Чат</h2>
-      <div class="chat" id="chatBox">
-        ${state.chat.map(m => `<div class="chat-msg"><b>${m.avatar} ${esc(m.fromName)}:</b> ${esc(m.text)}</div>`).join('')}
-      </div>
-      <form class="chat-form" id="chatForm">
-        <input id="chatInput" placeholder="Сообщение...">
-        <button type="submit">→</button>
-      </form>
-    </section>`;
-}
-
+/* ==================== КООРДИНАТЫ ПОЛЯ 11×11 ==================== */
 function tileGridPos(id) {
   if (id === 0) return { r: 11, c: 11 };
   if (id >= 1 && id <= 9) return { r: 11, c: 11 - id };
   if (id === 10) return { r: 11, c: 1 };
-  if (id >= 11 && id <= 19) return { r: 20 - id, c: 1 };
+  if (id >= 11 && id <= 19) return { r: 21 - id, c: 1 };
   if (id === 20) return { r: 1, c: 1 };
   if (id >= 21 && id <= 29) return { r: 1, c: id - 19 };
   if (id === 30) return { r: 1, c: 11 };
@@ -1266,539 +1441,745 @@ function tileGridPos(id) {
   return { r: 1, c: 1 };
 }
 
-function renderBoard() {
-  const G = state.G;
-  const tilesHtml = BOARD.map(tile => {
-    const pos = tileGridPos(tile.id);
-    const ts = G.tiles[tile.id];
-    const owner = ts.ownerId ? getPlayer(G, ts.ownerId) : null;
-    const isCorner = [0,10,20,30].includes(tile.id);
-    let inner = '';
-    if (isCorner) {
-      const icons = {0:'⬅️ СТАРТ',10:'🚔 Тюрьма',20:'🅿️ Парковка',30:'🚨 В тюрьму'};
-      inner = `<div style="text-align:center;padding:2px">${icons[tile.id]||tile.name}</div>`;
-    } else if (tile.type === 'property') {
-      inner = `<div class="color-bar c-${tile.group}"></div><div class="tile-name">${esc(tile.name)}</div><div class="tile-price">$${tile.price}</div>`;
-    } else if (tile.type === 'railroad') {
-      inner = `<div class="tile-icon">🚂</div><div class="tile-name">${esc(tile.name)}</div><div class="tile-price">$${tile.price}</div>`;
-    } else if (tile.type === 'utility') {
-      inner = `<div class="tile-icon">${tile.id===12?'💡':'🚰'}</div><div class="tile-name">${esc(tile.name)}</div><div class="tile-price">$${tile.price}</div>`;
-    } else if (tile.type === 'chance') {
-      inner = `<div class="tile-icon">❓</div><div class="tile-name">Шанс</div>`;
-    } else if (tile.type === 'chest') {
-      inner = `<div class="tile-icon">🎁</div><div class="tile-name">Казна</div>`;
-    } else if (tile.type === 'income-tax') {
-      inner = `<div class="tile-icon">💰</div><div class="tile-name">Налог $200</div>`;
-    } else if (tile.type === 'luxury-tax') {
-      inner = `<div class="tile-icon">💎</div><div class="tile-name">Роскошь $100</div>`;
-    }
-    const ownerStyle = owner ? `style="--owner-color:${owner.color}"` : '';
-    const housesStr = ts.houses > 0 ? (ts.houses === 5 ? '🏨' : '🏠'.repeat(ts.houses)) : '';
-    return `<div class="tile ${isCorner?'corner':''} ${owner?'owned':''} ${ts.mortgaged?'mortgaged':''}" data-tile="${tile.id}" ${ownerStyle} style="grid-row:${pos.r};grid-column:${pos.c}">
-      ${inner}
-      ${housesStr ? `<div class="houses">${housesStr}</div>` : ''}
-    </div>`;
-  }).join('');
-
-  return `
-    <div class="board" id="board">
-      ${tilesHtml}
-      <div class="board-center" id="boardCenter">
-        <div class="board-logo">MONOPOLY</div>
-        ${renderCenterControls()}
-      </div>
-      <div class="tokens-layer" id="tokensLayer"></div>
-    </div>`;
+/* ==================== РЕНДЕР: ЭКРАНЫ ==================== */
+function render() {
+  if (state.screen === 'home') {
+    root.innerHTML = renderHome();
+    attachHomeHandlers();
+  } else if (state.screen === 'lobby') {
+    root.innerHTML = renderLobby();
+    attachLobbyHandlers();
+    renderLobbyDynamic();
+  } else if (state.screen === 'game') {
+    root.innerHTML = renderGameShell();
+    buildBoardDOM();
+    attachGameHandlers();
+    updateGameUI();
+  }
+  renderModal();
 }
 
-function renderCenterControls() {
-  const G = state.G;
-  const cp = currentPlayer(G);
-  const me = getPlayer(G, state.myId);
-  const isMyTurn = cp && cp.id === state.myId;
-  const d = G.dice || ['?','?'];
-
-  let statusText = '';
-  if (G.phase === 'ended') {
-    const w = G.winnerId ? getPlayer(G, G.winnerId) : null;
-    statusText = w ? `🏆 Победитель: ${w.name}!` : 'Игра окончена';
-  } else if (cp) {
-    statusText = `Ход: <b>${esc(cp.name)}</b> ${isMyTurn?'(ваш)':''}`;
-    if (G.phaseStep === 'roll') statusText += ' — бросьте кубики';
-    if (G.phaseStep === 'jail') statusText += ' — вы в тюрьме';
-  }
-
-  const remSec = G.turnDeadline ? Math.max(0, Math.ceil((G.turnDeadline - Date.now())/1000)) : 0;
-
-  let buttons = '';
-  if (isMyTurn && G.phase !== 'ended' && !G.pendingDebt && !G.pendingCard && !G.auction && !G.pendingTrade) {
-    if (cp.inJail && !G.hasRolled) {
-      buttons += `<button class="primary sm" id="btnRoll" style="width:auto">🎲 Бросок на дубль</button>`;
-      if (cp.money >= JAIL_FINE) buttons += `<button class="ghost sm" id="btnJailPay">Заплатить $50</button>`;
-      if (cp.jailCards > 0) buttons += `<button class="ghost sm" id="btnJailCard">Карта (${cp.jailCards})</button>`;
-    } else if (!G.hasRolled && G.phaseStep === 'roll') {
-      buttons += `<button class="primary sm" id="btnRoll" style="width:auto">🎲 Бросить кубики</button>`;
-    } else if (G.phaseStep === 'action') {
-      buttons += `<button class="primary sm" id="btnEndTurn" style="width:auto">Завершить ход</button>`;
-    } else if (G.phaseStep === 'end') {
-      buttons += `<button class="primary sm" id="btnEndTurn" style="width:auto">Завершить ход</button>`;
-    }
-  }
-
+function renderHome() {
+  const initRoom = new URLSearchParams(location.search).get('room') || '';
   return `
-    <div class="dice-box">
-      <div class="die">${d[0]}</div>
-      <div class="die">${d[1]}</div>
-    </div>
-    <div class="center-status">
-      ${statusText}
-      ${G.phase === 'playing' && isMyTurn ? `<div class="timer-badge">⏱ ${remSec}с</div>` : ''}
-    </div>
-    <div class="center-actions">${buttons}</div>`;
-}
-
-function renderGame() {
-  const G = state.G;
-  const cp = currentPlayer(G);
-  return `
-    <div class="game-layout">
-      <div class="board-wrap">
-        ${renderBoard()}
+  <div class="center">
+    <div class="card">
+      <h1>🎩 Монополия Онлайн</h1>
+      <p class="muted" style="margin-bottom:16px">P2P-игра в браузере. Создайте комнату или войдите по коду.</p>
+      <div class="field">
+        <label>Ваше имя</label>
+        <input id="nameInput" value="${esc(state.name)}" placeholder="Например, Аня" maxlength="20">
       </div>
-      <div class="sidebar">
-        <div class="panel" style="padding:10px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <h2 style="margin:0;font-size:16px">Игроки</h2>
-            <button class="ghost sm" id="btnManage">🏠 Имущество</button>
-            <button class="ghost sm" id="btnTrade">🤝 Торговля</button>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:6px">
-            ${G.players.map(p => {
-              const isCur = cp && cp.id === p.id;
-              return `<div class="player-card ${isCur?'current':''} ${p.bankrupt?'dead':''}">
-                <span style="font-size:20px">${p.avatar}</span>
-                <div class="pc-info">
-                  <div><b>${esc(p.name)}</b> ${p.inJail?'🚔':''} ${p.jailCards>0?`🎫×${p.jailCards}`:''}</div>
-                  <div class="pc-money">$${p.money}</div>
-                  <div class="prop-dots">
-                    ${p.properties.map(id => {
-                      const t = BOARD[id];
-                      const col = t.group ? {brown:'#8b4513','light-blue':'#87ceeb',pink:'#d87093',orange:'#ffa500',red:'#dc143c',yellow:'#ffd700',green:'#228b22','dark-blue':'#1e3a8a'}[t.group] : '#666';
-                      return `<span class="prop-dot" style="background:${col}" title="${esc(t.name)}"></span>`;
-                    }).join('')}
-                  </div>
-                </div>
-              </div>`;
-            }).join('')}
-          </div>
+      <div class="field">
+        <label>Фишка</label>
+        <div class="avatars">
+          ${AVATARS.map(a => `<button type="button" class="avatar-btn ${state.avatar===a?'selected':''}" data-avatar="${a}">${a}</button>`).join('')}
         </div>
-        ${renderChatPanel()}
-        <div class="panel" style="padding:10px">
-          <h2 style="margin:0 0 6px;font-size:15px">Журнал</h2>
-          <div class="log-box" id="logBox">
-            ${G.log.slice(-50).map(l => `<div class="log-entry">${esc(l.text)}</div>`).join('')}
-          </div>
-        </div>
-        <button class="ghost danger sm" id="leaveBtn">Выйти из игры</button>
       </div>
-    </div>`;
-}
-
-/* ==================== МОДАЛКИ ==================== */
-function renderModalLayer() {
-  document.querySelectorAll('.modal-backdrop').forEach(e => e.remove());
-  const G = state.G;
-  if (!G || state.screen !== 'game') return;
-
-  let modalHtml = '';
-
-  // 1. Покупка
-  if (G.phaseStep === 'buy-decision' && G.pendingBuy && G.pendingBuy.playerId === state.myId) {
-    const tile = BOARD[G.pendingBuy.tileId];
-    const p = getPlayer(G, state.myId);
-    modalHtml = `<div class="modal-backdrop"><div class="modal">
-      <h2>Купить «${esc(tile.name)}»?</h2>
-      <p>Цена: <b>$${tile.price}</b>. Ваши деньги: $${p.money}.</p>
-      <p class="muted">При отказе участок будет выставлен на аукцион.</p>
-      <div class="modal-actions">
-        <button class="primary" id="mBuyBtn" ${p.money < tile.price?'disabled':''}>Купить за $${tile.price}</button>
-        <button class="ghost" id="mDeclineBtn">Отказаться (аукцион)</button>
+      <div class="tabs">
+        <button id="tabCreate" class="${state.tab==='create'?'active':''}">Создать комнату</button>
+        <button id="tabJoin" class="${state.tab==='join'?'active':''}">Присоединиться</button>
       </div>
-    </div></div>`;
-  }
-
-  // 2. Аукцион
-  if (G.auction) {
-    const a = G.auction;
-    const tile = BOARD[a.tileId];
-    const bidderId = a.activeIds[a.currentBidderIndex];
-    const bidder = getPlayer(G, bidderId);
-    const isMyBid = bidderId === state.myId;
-    modalHtml = `<div class="modal-backdrop"><div class="modal">
-      <h2>🔨 Аукцион: ${esc(tile.name)}</h2>
-      <p>Текущая ставка: <b>$${a.highBid}</b> ${a.highBidderId ? `(${esc(getPlayer(G, a.highBidderId)?.name || '')})` : '(нет)'}</p>
-      <p>Ходит: <b>${esc(bidder?.name || '')}</b> ${isMyBid ? '(вы)' : ''}</p>
-      ${isMyBid ? `
+      ${state.tab==='join' ? `
         <div class="field">
-          <label>Ваша ставка (мин. $${a.highBid + 1})</label>
-          <input id="auctionInput" type="number" value="${a.highBid + 10}" min="${a.highBid + 1}" max="${bidder.money}">
-        </div>
-        <div class="modal-actions">
-          <button class="primary" id="auctionBidBtn">Поставить</button>
-          <button class="ghost" id="auctionPassBtn">Пас</button>
-        </div>
-      ` : `<p class="muted">Ожидание ставки…</p>`}
-    </div></div>`;
-  }
-
-  // 3. Карточка
-  if (G.pendingCard && G.pendingCard.playerId === state.myId) {
-    const pc = G.pendingCard;
-    modalHtml = `<div class="modal-backdrop"><div class="modal card-popup">
-      <div class="deck-title">${pc.deckType === 'chance' ? '❓ Шанс' : '🎁 Общественная казна'}</div>
-      <p style="font-size:16px">${esc(pc.text)}</p>
-      <div class="modal-actions"><button class="primary" id="cardAckBtn">Понятно</button></div>
-    </div></div>`;
-  }
-
-  // 4. Долг / Банкротство
-  if (G.pendingDebt && G.pendingDebt.playerId === state.myId) {
-    const debt = G.pendingDebt;
-    const p = getPlayer(G, state.myId);
-    modalHtml = `<div class="modal-backdrop"><div class="modal">
-      <h2>⚠️ Недостаточно денег</h2>
-      <p>Нужно заплатить <b>$${debt.amount}</b>. У вас $${p.money}.</p>
-      <p class="muted">Заложите имущество, продайте дома или объявите банкротство.</p>
-      <div class="modal-actions">
-        <button class="primary" id="debtManageBtn">🏠 Управление имуществом</button>
-        <button class="ghost danger" id="debtBankruptBtn">Объявить банкротом</button>
-      </div>
-    </div></div>`;
-  }
-
-  // 5. Входящая торговля
-  if (G.pendingTrade && G.pendingTrade.toId === state.myId) {
-    const t = G.pendingTrade;
-    const from = getPlayer(G, t.fromId);
-    modalHtml = `<div class="modal-backdrop"><div class="modal">
-      <h2>🤝 Предложение от ${esc(from.name)}</h2>
-      <p>Предлагает вам:</p>
-      <ul>
-        ${t.offerProps.map(id => `<li>${esc(BOARD[id].name)}</li>`).join('') || '<li>—</li>'}
-        ${t.offerMoney > 0 ? `<li>$${t.offerMoney}</li>` : ''}
-      </ul>
-      <p>Взамен требует:</p>
-      <ul>
-        ${t.requestProps.map(id => `<li>${esc(BOARD[id].name)}</li>`).join('') || '<li>—</li>'}
-        ${t.requestMoney > 0 ? `<li>$${t.requestMoney}</li>` : ''}
-      </ul>
-      <div class="modal-actions">
-        <button class="primary" id="tradeAcceptBtn">Принять</button>
-        <button class="ghost" id="tradeRejectBtn">Отклонить</button>
-      </div>
-    </div></div>`;
-  }
-
-  // 6. Конец игры
-  if (G.phase === 'ended') {
-    const w = G.winnerId ? getPlayer(G, G.winnerId) : null;
-    modalHtml = `<div class="modal-backdrop"><div class="modal card-popup">
-      <h2>🏆 Игра завершена!</h2>
-      <p style="font-size:18px">Победитель: <b>${w ? esc(w.name) : 'Ничья'}</b></p>
-      <div class="modal-actions"><button class="primary" id="endLeaveBtn">Выйти</button></div>
-    </div></div>`;
-  }
-
-  // 7. Управление имуществом / Торговля (по state.showModal)
-  if (state.showModal === 'manage' && !G.pendingDebt) {
-    const p = getPlayer(G, state.myId);
-    const cp = currentPlayer(G);
-    modalHtml = `<div class="modal-backdrop"><div class="modal">
-      <h2>🏠 Имущество: ${esc(p.name)} ($${p.money})</h2>
-      <div class="prop-list">
-        ${p.properties.length === 0 ? '<p class="muted">У вас пока нет собственности.</p>' : p.properties.map(id => {
-          const t = BOARD[id], ts = G.tiles[id];
-          const canBuild = t.type === 'property' && ownsFullGroup(G, p.id, t.group) && !ts.mortgaged && ts.houses < 5;
-          const canSell = t.type === 'property' && ts.houses > 0;
-          return `<div class="prop-row">
-            <span class="gbar" style="background:${t.group?{brown:'#8b4513','light-blue':'#87ceeb',pink:'#d87093',orange:'#ffa500',red:'#dc143c',yellow:'#ffd700',green:'#228b22','dark-blue':'#1e3a8a'}[t.group]:'#888'}"></span>
-            <span class="pname">${esc(t.name)} ${ts.mortgaged?'(залог)':''} ${ts.houses===5?'🏨':ts.houses>0?'🏠'.repeat(ts.houses):''}</span>
-            ${canBuild ? `<button class="ghost sm" data-build="${id}">Дом $${t.houseCost}</button>` : ''}
-            ${canSell ? `<button class="ghost sm" data-sellhouse="${id}">Продать дом</button>` : ''}
-            ${!ts.mortgaged && ts.houses===0 ? `<button class="ghost sm" data-mortgage="${id}">Залог $${t.mortgage}</button>` : ''}
-            ${ts.mortgaged ? `<button class="ghost sm" data-unmortgage="${id}">Выкуп $${Math.ceil(t.mortgage*1.1)}</button>` : ''}
-          </div>`;
-        }).join('')}
-      </div>
-      <div class="modal-actions"><button class="ghost" id="closeModalBtn">Закрыть</button></div>
-    </div></div>`;
-  }
-
-  if (state.showModal === 'trade') {
-    const p = getPlayer(G, state.myId);
-    const others = G.players.filter(x => x.id !== p.id && !x.bankrupt);
-    const tb = state.tradeBuilder;
-    const target = others.find(x => x.id === tb.targetId) || others[0];
-    if (target && !tb.targetId) tb.targetId = target.id;
-    modalHtml = `<div class="modal-backdrop"><div class="modal">
-      <h2>🤝 Торговля</h2>
-      ${others.length === 0 ? '<p>Нет других игроков.</p>' : `
+          <label>Код комнаты</label>
+          <input id="codeInput" value="${esc(state.codeInput || initRoom)}" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:.25em;font-size:18px">
+        </div>` : `
         <div class="field">
-          <label>С кем торговать</label>
-          <select id="tradeTargetSelect">
-            ${others.map(o => `<option value="${o.id}" ${o.id===tb.targetId?'selected':''}>${o.avatar} ${esc(o.name)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="trade-box">
-          <fieldset>
-            <legend>Вы отдаёте (${esc(p.name)})</legend>
-            ${p.properties.map(id => `<label><input type="checkbox" data-offer="${id}" ${tb.offerProps.includes(id)?'checked':''}> ${esc(BOARD[id].name)}</label>`).join('') || '<span class="muted">Нет имущества</span>'}
-            <div style="margin-top:6px"><label>Деньги: <input type="number" id="offerMoneyInput" value="${tb.offerMoney}" min="0" max="${p.money}" style="width:80px;padding:4px"></label></div>
-          </fieldset>
-          <fieldset>
-            <legend>Вы просите (${esc(target?.name || '')})</legend>
-            ${(target?.properties || []).map(id => `<label><input type="checkbox" data-request="${id}" ${tb.requestProps.includes(id)?'checked':''}> ${esc(BOARD[id].name)}</label>`).join('') || '<span class="muted">Нет имущества</span>'}
-            <div style="margin-top:6px"><label>Деньги: <input type="number" id="requestMoneyInput" value="${tb.requestMoney}" min="0" max="${target?.money || 0}" style="width:80px;padding:4px"></label></div>
-          </fieldset>
-        </div>
-        <div class="modal-actions">
-          <button class="primary" id="sendTradeBtn">Отправить предложение</button>
-          <button class="ghost" id="closeModalBtn">Закрыть</button>
-        </div>
-      `}
-    </div></div>`;
-  }
-
-  if (modalHtml) {
-    const div = document.createElement('div');
-    div.innerHTML = modalHtml;
-    document.body.appendChild(div.firstElementChild);
-  }
+          <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-size:13px;letter-spacing:0">
+            <input type="checkbox" id="varJackpot" ${state.variationJackpot?'checked':''} style="width:auto">
+            Вариация: джекпот на «Бесплатной парковке»
+          </label>
+        </div>`}
+      <button class="primary" id="submitBtn" style="width:100%">${state.tab==='create'?'Создать комнату':'Войти'}</button>
+    </div>
+  </div>`;
 }
 
-/* ==================== АНИМАЦИЯ ФИШЕК ==================== */
-let tokenPosMap = {}; // playerId -> current shown position
-
-function updateTokens() {
-  const G = state.G;
-  if (!G || state.screen !== 'game') return;
-  const layer = $('tokensLayer');
-  if (!layer) return;
-
-  // Постепенная анимация при изменении позиции
-  for (const p of G.players) {
-    if (tokenPosMap[p.id] === undefined) tokenPosMap[p.id] = p.position;
-    else if (tokenPosMap[p.id] !== p.position && !state.animTimers[p.id]) {
-      const start = tokenPosMap[p.id], target = p.position;
-      let cur = start;
-      let steps = (target - start + 40) % 40;
-      if (steps > 12) steps = 1; // если телепорт по карте — прыгаем сразу
-      state.animTimers[p.id] = setInterval(() => {
-        cur = (cur + 1) % 40;
-        tokenPosMap[p.id] = cur;
-        paintTokens(layer);
-        if (cur === target) {
-          clearInterval(state.animTimers[p.id]);
-          delete state.animTimers[p.id];
-        }
-      }, 150);
-    }
-  }
-
-  paintTokens(layer);
+function renderLobby() {
+  return `
+  <div class="lobby">
+    <h1>Лобби ${state.isHost ? '<span style="font-size:14px;color:#38bdf8">(вы хост)</span>' : '<span style="font-size:14px;color:#fbbf24">(ожидание хоста)</span>'}</h1>
+    <div class="room-code">
+      <span class="muted">Код:</span>
+      <span class="code">${esc(state.roomCode)}</span>
+      <button class="ghost" id="copyLink">📋 Скопировать ссылку</button>
+      ${state.isHost ? `<label style="margin-left:auto;font-size:12px;display:flex;align-items:center;gap:6px">
+        <input type="checkbox" id="lobbyVar" ${state.variationJackpot?'checked':''} style="width:auto"> Джекпот на парковке
+      </label>` : ''}
+    </div>
+    <div class="cols">
+      <section class="panel">
+        <h2>Игроки (<span id="lobbyCount">0</span>)</h2>
+        <ul class="players" id="lobbyPlayers"></ul>
+        <div id="lobbyAction"></div>
+      </section>
+      <section class="panel">
+        <h2>Чат</h2>
+        <div class="chat" id="chatBox"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" placeholder="Сообщение..." autocomplete="off">
+          <button type="submit">→</button>
+        </form>
+      </section>
+    </div>
+    <button class="ghost danger" id="leaveBtn" style="margin-top:16px">${state.isHost?'Закрыть комнату':'Выйти'}</button>
+  </div>`;
 }
 
-function paintTokens(layer) {
+function renderLobbyDynamic() {
   const G = state.G;
   if (!G) return;
+  const list = document.getElementById('lobbyPlayers');
+  const cnt = document.getElementById('lobbyCount');
+  const act = document.getElementById('lobbyAction');
+  if (!list) return;
+  cnt.textContent = G.players.length;
+  list.innerHTML = G.players.map(p => `
+    <li class="${p.connected===false?'offline':''}">
+      <span class="avatar-mini">${p.avatar}</span>
+      <span class="name">${esc(p.name)}</span>
+      ${p.isHost ? '<span class="badge">хост</span>' : `<span class="badge ${p.ready?'ok':''}">${p.ready?'готов':'ждёт'}</span>`}
+      ${p.connected===false ? '<span class="badge warn">оффлайн</span>' : ''}
+    </li>`).join('');
+
+  const me = G.players.find(p => p.id === state.myId);
+  if (state.isHost) {
+    act.innerHTML = `<button class="primary" id="startBtn" style="width:100%">🚀 Начать игру</button>`;
+    document.getElementById('startBtn').onclick = () => {
+      state.G = createInitialGame(G.players, state.variationJackpot);
+      state.screen = 'game';
+      sendMsg?.({ type: 'state', G: state.G });
+      render();
+    };
+  } else if (me) {
+    act.innerHTML = `<button class="${me.ready?'ghost':'primary'}" id="readyBtn" style="width:100%">${me.ready?'Отменить готовность':'Я готов'}</button>`;
+    document.getElementById('readyBtn').onclick = () => {
+      sendMsg?.({ type: 'ready', ready: !me.ready }, hostId);
+    };
+  }
+}
+
+function renderGameShell() {
+  return `
+  <div class="game-layout">
+    <div class="left-col" id="leftPlayers"></div>
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <div class="tokens-layer" id="tokensLayer"></div>
+        <div class="board-center" id="boardCenter">
+          <div class="center-log" id="centerLog"></div>
+          <div class="center-bottom">
+            <div class="dice-row">
+              <div class="die" id="die1">?</div>
+              <div class="die" id="die2">?</div>
+            </div>
+            <div class="status-pill" id="statusPill"></div>
+            <div class="center-btns" id="centerBtns"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="panel" style="padding:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <button class="ghost sm" id="btnManage">🏠 Имущество</button>
+        <button class="ghost sm" id="btnTrade">🤝 Торговля</button>
+        <button class="ghost sm danger" id="leaveBtn">Выйти</button>
+      </div>
+      <div class="panel" style="padding:12px;flex:1;display:flex;flex-direction:column;min-height:180px">
+        <h3 style="font-size:14px">Чат</h3>
+        <div class="chat" id="chatBox" style="flex:1;height:auto"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" placeholder="Введите сообщение..." autocomplete="off">
+          <button type="submit">→</button>
+        </form>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ==================== ДОМ ПОЛЯ (строится 1 раз) ==================== */
+let tileEls = [];
+let tokenPos = {}; // playerId -> displayed pos
+let tokenAnimTimers = {};
+
+function buildBoardDOM() {
+  const board = document.getElementById('board');
+  const layer = document.getElementById('tokensLayer');
+  // Удаляем старые тайлы, оставляя center и tokens
+  board.querySelectorAll('.tile').forEach(e => e.remove());
+  tileEls = [];
+  tokenPos = {};
+  Object.values(tokenAnimTimers).forEach(clearInterval);
+  tokenAnimTimers = {};
+
+  for (const tile of BOARD) {
+    const pos = tileGridPos(tile.id);
+    const el = document.createElement('div');
+    el.className = 'tile' + ([0,10,20,30].includes(tile.id) ? ' corner' : '');
+    el.style.gridRow = pos.r;
+    el.style.gridColumn = pos.c;
+    el.dataset.tile = tile.id;
+    el.innerHTML = tileInnerHTML(tile);
+    board.insertBefore(el, layer);
+    tileEls[tile.id] = el;
+    el.addEventListener('click', () => {
+      if (!state.G || state.screen !== 'game') return;
+      showTileInfo(tile.id);
+    });
+  }
+}
+
+function tileInnerHTML(tile) {
+  if (tile.id === 0) return `<div style="font-size:1.2em">🏁</div><div>СТАРТ</div><div style="font-size:.85em">+$200</div>`;
+  if (tile.id === 10) return `<div style="font-size:1.4em">🚔</div><div>ТЮРЬМА</div><div style="font-size:.75em">Просто посещение</div>`;
+  if (tile.id === 20) return `<div style="font-size:1.4em">🅿️</div><div>ПАРКОВКА</div>`;
+  if (tile.id === 30) return `<div style="font-size:1.4em">🚨</div><div>В ТЮРЬМУ!</div>`;
+
+  if (tile.type === 'property') {
+    return `<div class="bar g-${tile.group}"></div><div class="tname">${esc(tile.name)}</div><div class="tprice">$${tile.price}</div>`;
+  }
+  if (tile.type === 'railroad') {
+    return `<div class="ticon">🚂</div><div class="tname">${esc(tile.name)}</div><div class="tprice">$${tile.price}</div>`;
+  }
+  if (tile.type === 'utility') {
+    return `<div class="ticon">${tile.id===12?'💡':'🚰'}</div><div class="tname">${esc(tile.name)}</div><div class="tprice">$${tile.price}</div>`;
+  }
+  if (tile.type === 'chance') return `<div class="ticon">❓</div><div class="tname">ШАНС</div>`;
+  if (tile.type === 'chest') return `<div class="ticon">🎁</div><div class="tname">КАЗНА</div>`;
+  if (tile.type === 'income-tax') return `<div class="ticon">💰</div><div class="tname">НАЛОГ</div><div class="tprice">$200</div>`;
+  if (tile.type === 'luxury-tax') return `<div class="ticon">💎</div><div class="tname">РОСКОШЬ</div><div class="tprice">$100</div>`;
+  return esc(tile.name);
+}
+
+/* ==================== ОБНОВЛЕНИЕ ИГРЫ ==================== */
+function updateGameUI() {
+  const G = state.G;
+  if (!G || state.screen !== 'game') return;
+
+  // Поле
+  for (const tile of BOARD) {
+    const el = tileEls[tile.id];
+    if (!el) continue;
+    const ts = G.tiles[tile.id];
+    const owner = ts.ownerId ? getPlayer(G, ts.ownerId) : null;
+    el.classList.toggle('owned', !!owner);
+    el.classList.toggle('mortgaged', ts.mortgaged);
+    if (owner) el.style.setProperty('--owner-color', owner.color);
+    else el.style.removeProperty('--owner-color');
+
+    let badge = el.querySelector('.houses-badge');
+    if (ts.houses > 0) {
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.className = 'houses-badge';
+        el.appendChild(badge);
+      }
+      badge.textContent = ts.houses === 5 ? '🏨' : '🏠'.repeat(ts.houses);
+    } else if (badge) badge.remove();
+
+    let tag = el.querySelector('.owner-tag');
+    if (owner) {
+      if (!tag) {
+        tag = document.createElement('div');
+        tag.className = 'owner-tag';
+        el.appendChild(tag);
+      }
+      tag.style.background = owner.color;
+    } else if (tag) tag.remove();
+  }
+
+  updateTokens(G);
+  updateLeftPlayers(G);
+  updateCenter(G);
+  updateChatBox();
+  renderModal();
+  updateTimerDisplay();
+}
+
+function updateLeftPlayers(G) {
+  const el = document.getElementById('leftPlayers');
+  if (!el) return;
+  const cp = curPlayer(G);
+  el.innerHTML = G.players.map(p => {
+    const isCur = cp && cp.id === p.id && G.phase === 'playing';
+    const dots = p.properties.map(id => {
+      const t = BOARD[id];
+      const col = t.group ? GROUP_COLORS[t.group] : '#64748b';
+      return `<span class="pdot" style="background:${col}" title="${esc(t.name)}"></span>`;
+    }).join('');
+    return `<div class="pcard ${isCur?'current':''} ${p.bankrupt?'dead':''}" style="--pcolor:${p.color}">
+      <div class="pcard-avatar">${p.avatar}</div>
+      <div class="pcard-info">
+        <div class="pcard-name">${esc(p.name)} ${p.inJail?'🚔':''}${p.jailCards>0?`🎫×${p.jailCards}`:''}</div>
+        <div class="pcard-money">$${p.money}</div>
+        <div class="pcard-badges">${dots}</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:right">${p.properties.length} уч.</div>
+    </div>`;
+  }).join('');
+}
+
+function updateCenter(G) {
+  const logEl = document.getElementById('centerLog');
+  const d1 = document.getElementById('die1'), d2 = document.getElementById('die2');
+  const pill = document.getElementById('statusPill');
+  const btns = document.getElementById('centerBtns');
+  if (!logEl) return;
+
+  logEl.innerHTML = G.log.slice(-40).map(l => `<div class="log-line">${l.text}</div>`).join('');
+  logEl.scrollTop = logEl.scrollHeight;
+
+  if (G.dice) {
+    d1.textContent = G.dice[0];
+    d2.textContent = G.dice[1];
+  } else {
+    d1.textContent = '?'; d2.textContent = '?';
+  }
+
+  const cp = curPlayer(G);
+  const me = getPlayer(G, state.myId);
+  const isMy = cp && cp.id === state.myId;
+  let status = '';
+  if (G.phase === 'ended') {
+    const w = G.winnerId ? getPlayer(G, G.winnerId) : null;
+    status = w ? `🏆 Победитель: <b>${esc(w.name)}</b>` : 'Игра окончена';
+  } else if (cp) {
+    status = `Ход: <b>${esc(cp.name)}</b>${isMy?' (вы)':''}`;
+    if (G.phaseStep === 'roll') status += ' — бросок';
+    else if (G.phaseStep === 'jail') status += ' — тюрьма';
+    else if (G.phaseStep === 'buy-decision') status += ' — решение о покупке';
+    else if (G.phaseStep === 'auction') status += ' — аукцион';
+    else if (G.phaseStep === 'card') status += ' — карточка';
+    else if (G.phaseStep === 'debt') status += ' — долг';
+    else if (G.phaseStep === 'action' || G.phaseStep === 'end') status += ' — действия';
+  }
+  pill.innerHTML = status + `<span class="timer" id="timerSpan"></span>`;
+
+  // Кнопки
+  let html = '';
+  if (G.phase !== 'ended' && isMy && !G.pendingDebt && !G.pendingCard && !G.auction && !G.pendingTrade && G.phaseStep !== 'buy-decision') {
+    if (cp.inJail && !G.hasRolled) {
+      html += `<button class="primary" data-act="roll">🎲 Бросок на дубль</button>`;
+      if (cp.money >= JAIL_FINE) html += `<button class="ghost" data-act="jail-pay">Заплатить $${JAIL_FINE}</button>`;
+      if (cp.jailCards > 0) html += `<button class="ghost" data-act="jail-card">🎫 Карта (${cp.jailCards})</button>`;
+    } else if (!G.hasRolled && G.phaseStep === 'roll') {
+      html += `<button class="primary" data-act="roll">🎲 Бросить кубики</button>`;
+    } else if (G.phaseStep === 'action' || G.phaseStep === 'end' || (G.hasRolled && !cp.inJail)) {
+      const dblMore = !cp.inJail && G.doublesCount > 0 && G.doublesCount < 3;
+      html += `<button class="primary" data-act="end-turn">${dblMore ? '🎲 Бросить ещё раз (дубль)' : 'Завершить ход'}</button>`;
+    } else if (cp.inJail && G.hasRolled) {
+      html += `<button class="primary" data-act="end-turn">Завершить ход</button>`;
+    }
+  }
+  btns.innerHTML = html;
+  btns.querySelectorAll('[data-act]').forEach(b => {
+    b.onclick = () => {
+      const act = b.dataset.act;
+      if (act === 'roll' && state.G.dice) {
+        // анимация кубиков
+        document.getElementById('die1')?.classList.add('rolling');
+        document.getElementById('die2')?.classList.add('rolling');
+        setTimeout(() => {
+          document.getElementById('die1')?.classList.remove('rolling');
+          document.getElementById('die2')?.classList.remove('rolling');
+        }, 350);
+      }
+      dispatchAction({ type: act });
+    };
+  });
+}
+
+function updateTimerDisplay() {
+  const span = document.getElementById('timerSpan');
+  const G = state.G;
+  if (!span || !G || G.phase !== 'playing') return;
+  const sec = Math.max(0, Math.ceil((G.deadline - Date.now()) / 1000));
+  span.textContent = `⏱ ${sec}с`;
+}
+setInterval(updateTimerDisplay, 300);
+
+/* ==================== ТОКЕНЫ ==================== */
+function updateTokens(G) {
+  const layer = document.getElementById('tokensLayer');
+  if (!layer) return;
+
+  for (const p of G.players) {
+    if (p.bankrupt) continue;
+    if (tokenPos[p.id] === undefined) {
+      tokenPos[p.id] = p.position;
+    } else if (tokenPos[p.id] !== p.position && !tokenAnimTimers[p.id]) {
+      const start = tokenPos[p.id], target = p.position;
+      let steps = (target - start + 40) % 40;
+      if (steps === 0) steps = 0;
+      if (steps > 12 || p.inJail) {
+        tokenPos[p.id] = target;
+      } else {
+        let cur = start;
+        tokenAnimTimers[p.id] = setInterval(() => {
+          cur = (cur + 1) % 40;
+          tokenPos[p.id] = cur;
+          paintTokens(G, layer);
+          if (cur === target) {
+            clearInterval(tokenAnimTimers[p.id]);
+            delete tokenAnimTimers[p.id];
+          }
+        }, 130);
+      }
+    }
+  }
+  paintTokens(G, layer);
+}
+
+function paintTokens(G, layer) {
   const byPos = {};
   for (const p of G.players) {
     if (p.bankrupt) continue;
-    const pos = tokenPosMap[p.id] ?? p.position;
-    byPos[pos] = byPos[pos] || [];
-    byPos[pos].push(p);
+    const pos = tokenPos[p.id] ?? p.position;
+    (byPos[pos] = byPos[pos] || []).push(p);
   }
+  const cp = curPlayer(G);
   const html = [];
-  for (const [posStr, players] of Object.entries(byPos)) {
+  for (const [posStr, arr] of Object.entries(byPos)) {
     const id = Number(posStr);
     const gp = tileGridPos(id);
-    const baseLeft = ((gp.c - 0.5) / 11) * 100;
-    const baseTop = ((gp.r - 0.5) / 11) * 100;
-    players.forEach((p, idx) => {
-      const angle = (idx / Math.max(1, players.length)) * Math.PI * 2;
-      const dx = players.length > 1 ? Math.cos(angle) * 1.1 : 0;
-      const dy = players.length > 1 ? Math.sin(angle) * 1.1 : 0;
-      html.push(`<div class="token" style="left:${baseLeft + dx}%;top:${baseTop + dy}%;border-color:${p.color};background:${p.color}22">${p.avatar}</div>`);
+    const baseL = ((gp.c - 0.5) / 11) * 100;
+    const baseT = ((gp.r - 0.5) / 11) * 100;
+    arr.forEach((p, idx) => {
+      const ang = (idx / Math.max(1, arr.length)) * Math.PI * 2;
+      const r = arr.length > 1 ? 1.15 : 0;
+      const dl = baseL + Math.cos(ang) * r;
+      const dt = baseT + Math.sin(ang) * r;
+      const active = cp && cp.id === p.id && G.phase === 'playing';
+      html.push(`<div class="token ${active?'active-token':''}" style="left:${dl}%;top:${dt}%;background:${p.color};border-color:#fff">${p.avatar}</div>`);
     });
   }
   layer.innerHTML = html.join('');
 }
 
-/* ==================== ОБРАБОТЧИКИ ==================== */
-function attachHandlers() {
-  // Home
-  const nameInp = $('nameInput');
-  if (nameInp) nameInp.addEventListener('input', e => { state.name = e.target.value; });
-  const codeInp = $('codeInput');
-  if (codeInp) codeInp.addEventListener('input', e => { state.roomCodeInput = e.target.value.toUpperCase(); });
-  const varJ = $('varJackpot');
-  if (varJ) varJ.addEventListener('change', e => { state.variationJackpot = e.target.checked; });
+/* ==================== ЧАТ ==================== */
+let renderedChatIds = new Set();
+function updateChatBox() {
+  const box = document.getElementById('chatBox');
+  if (!box) return;
+  box.innerHTML = state.chat.map(m => `<div class="chat-msg"><b>${m.avatar} ${esc(m.fromName)}:</b> ${esc(m.text)}</div>`).join('');
+  box.scrollTop = box.scrollHeight;
+  renderedChatIds = new Set(state.chat.map(m => m.id));
+}
+function appendChatMsg(m) {
+  const box = document.getElementById('chatBox');
+  if (!box || renderedChatIds.has(m.id)) return;
+  renderedChatIds.add(m.id);
+  const d = document.createElement('div');
+  d.className = 'chat-msg';
+  d.innerHTML = `<b>${m.avatar} ${esc(m.fromName)}:</b> ${esc(m.text)}`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
 
-  document.querySelectorAll('[data-avatar]').forEach(b => b.addEventListener('click', () => {
-    state.avatar = b.dataset.avatar; render();
-  }));
-  const tc = $('tabCreate'); if (tc) tc.addEventListener('click', () => { state.tab='create'; render(); });
-  const tj = $('tabJoin'); if (tj) tj.addEventListener('click', () => { state.tab='join'; render(); });
+/* ==================== МОДАЛКИ ==================== */
+function renderModal() {
+  document.querySelectorAll('.modal-backdrop').forEach(e => e.remove());
+  const G = state.G;
+  if (!G || state.screen !== 'game') return;
 
-  const submitBtn = $('submitBtn');
-  if (submitBtn) submitBtn.addEventListener('click', () => {
+  let m = null;
+
+  if (G.phase === 'ended') {
+    const w = G.winnerId ? getPlayer(G, G.winnerId) : null;
+    m = `<div class="modal-backdrop"><div class="modal card-popup">
+      <h2>🏆 Игра завершена!</h2>
+      <p style="font-size:18px">Победитель: <b>${w ? esc(w.name) : 'Ничья'}</b></p>
+      <div class="modal-actions"><button class="primary" id="mLeaveBtn">Выйти</button></div>
+    </div></div>`;
+  } else if (G.pendingDebt && G.pendingDebt.playerId === state.myId) {
+    const d = G.pendingDebt, p = getPlayer(G, state.myId);
+    m = `<div class="modal-backdrop"><div class="modal">
+      <h2>⚠️ Недостаточно денег</h2>
+      <p>Нужно заплатить <b>$${d.amount}</b>${d.creditorId ? ' игроку ' + esc(getPlayer(G, d.creditorId)?.name || '') : ' банку'}. У вас <b>$${p.money}</b>.</p>
+      <p class="muted">Заложите имущество или продайте дома, чтобы собрать сумму. Либо объявите банкротство.</p>
+      <div class="modal-actions">
+        <button class="primary" id="mManageDebtBtn">🏠 Управление имуществом</button>
+        <button class="ghost danger" id="mBankruptBtn">Объявить банкротом</button>
+      </div>
+    </div></div>`;
+  } else if (G.pendingCard && G.pendingCard.playerId === state.myId) {
+    const pc = G.pendingCard;
+    m = `<div class="modal-backdrop"><div class="modal card-popup">
+      <div class="deck-title">${pc.deckType==='chance' ? '❓ Шанс' : '🎁 Общественная казна'}</div>
+      <p style="font-size:16px;line-height:1.5">${esc(pc.text)}</p>
+      <div class="modal-actions"><button class="primary" id="mCardAck">Понятно</button></div>
+    </div></div>`;
+  } else if (G.phaseStep === 'buy-decision' && G.pendingBuy && G.pendingBuy.playerId === state.myId) {
+    const tile = BOARD[G.pendingBuy.tileId], p = getPlayer(G, state.myId);
+    m = `<div class="modal-backdrop"><div class="modal">
+      <h2>Купить «${esc(tile.name)}»?</h2>
+      <p>Цена: <b>$${tile.price}</b>. Ваши деньги: <b>$${p.money}</b>.</p>
+      <p class="muted">При отказе участок уйдёт с аукциона.</p>
+      <div class="modal-actions">
+        <button class="primary" id="mBuyBtn" ${p.money < tile.price ? 'disabled' : ''}>Купить за $${tile.price}</button>
+        <button class="ghost" id="mDeclineBtn">Отказаться (аукцион)</button>
+      </div>
+    </div></div>`;
+  } else if (G.auction) {
+    const a = G.auction;
+    const tile = BOARD[a.tileId];
+    const curId = a.bidders[a.currentIdx];
+    const bidder = getPlayer(G, curId);
+    const isMy = curId === state.myId;
+    const minBid = a.highBid + 1;
+    const defaultBid = a.highBid + 10;
+    m = `<div class="modal-backdrop"><div class="modal">
+      <h2>🔨 Аукцион: ${esc(tile.name)}</h2>
+      <p>Текущая ставка: <b>$${a.highBid}</b> ${a.highBidderId ? `(${esc(getPlayer(G, a.highBidderId)?.name || '')})` : '(нет)'}</p>
+      <p>Ходит: <b>${esc(bidder?.name || '')}</b> ${isMy?'(вы)':''}</p>
+      ${isMy ? `
+        <div class="field">
+          <label>Ваша ставка (от $${minBid} до $${bidder.money})</label>
+          <input id="auctionInput" type="number" value="${Math.min(defaultBid, bidder.money)}" min="${minBid}" max="${bidder.money}">
+        </div>
+        <div class="modal-actions">
+          <button class="primary" id="mBidBtn">Поставить</button>
+          ${a.highBidderId !== curId ? `<button class="ghost" id="mPassBtn">Пас</button>` : ''}
+        </div>` : `<p class="muted">Ожидание ставки…</p>`}
+    </div></div>`;
+  } else if (G.pendingTrade && G.pendingTrade.toId === state.myId) {
+    const t = G.pendingTrade, from = getPlayer(G, t.fromId);
+    const listProps = ids => ids.length ? ids.map(id => `<li>${esc(BOARD[id].name)}</li>`).join('') : '<li>—</li>';
+    m = `<div class="modal-backdrop"><div class="modal">
+      <h2>🤝 Предложение от ${esc(from?.name || '')}</h2>
+      <p><b>Вам предлагают:</b></p>
+      <ul>${listProps(t.offerProps)}${t.offerMoney > 0 ? `<li>$${t.offerMoney}</li>` : ''}</ul>
+      <p><b>Взамен требуют:</b></p>
+      <ul>${listProps(t.requestProps)}${t.requestMoney > 0 ? `<li>$${t.requestMoney}</li>` : ''}</ul>
+      <div class="modal-actions">
+        <button class="primary" id="mTradeAccept">Принять</button>
+        <button class="ghost" id="mTradeReject">Отклонить</button>
+      </div>
+    </div></div>`;
+  }
+
+  // Модалки управления и торговли по state.modal
+  if (state.modal === 'manage' && !G.pendingDebt && !G.pendingCard && !G.auction && G.phase !== 'ended') {
+    const p = getPlayer(G, state.myId);
+    m = `<div class="modal-backdrop"><div class="modal">
+      <h2>🏠 Имущество: ${esc(p.name)} ($${p.money})</h2>
+      <div>
+        ${p.properties.length === 0 ? '<p class="muted">У вас пока нет собственности.</p>' : p.properties.map(id => {
+          const t = BOARD[id], ts = G.tiles[id];
+          const canBuild = t.type === 'property' && ownsFullGroup(G, p.id, t.group) && !ts.mortgaged && ts.houses < 5 && !BOARD.filter(x=>x.group===t.group).some(x=>G.tiles[x.id].mortgaged);
+          const canSell = t.type === 'property' && ts.houses > 0;
+          const col = t.group ? GROUP_COLORS[t.group] : '#64748b';
+          return `<div class="prop-row">
+            <span class="gbar" style="background:${col}"></span>
+            <span class="pname">${esc(t.name)} ${ts.mortgaged?'<span style="color:#f87171">(залог)</span>':''} ${ts.houses===5?'🏨':ts.houses>0?'🏠'.repeat(ts.houses):''}</span>
+            ${canBuild ? `<button class="ghost sm" data-build="${id}">+Дом $${t.houseCost}</button>` : ''}
+            ${canSell ? `<button class="ghost sm" data-sellhouse="${id}">-Дом</button>` : ''}
+            ${!ts.mortgaged && ts.houses===0 ? `<button class="ghost sm" data-mortgage="${id}">Залог $${t.mortgage}</button>` : ''}
+            ${ts.mortgaged ? `<button class="ghost sm" data-unmortgage="${id}">Выкуп $${Math.ceil(t.mortgage*1.1)}</button>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="modal-actions"><button class="ghost" id="mClose">Закрыть</button></div>
+    </div></div>`;
+  }
+
+  if (state.modal === 'trade' && !G.pendingDebt && !G.pendingCard && !G.auction && !G.pendingTrade && G.phase !== 'ended') {
+    const p = getPlayer(G, state.myId);
+    const others = G.players.filter(x => x.id !== p.id && !x.bankrupt);
+    if (!state.tradeTargetId && others[0]) state.tradeTargetId = others[0].id;
+    const target = others.find(x => x.id === state.tradeTargetId) || others[0];
+    const myProps = p.properties.filter(id => G.tiles[id].houses === 0);
+    const theirProps = target ? target.properties.filter(id => G.tiles[id].houses === 0) : [];
+    m = `<div class="modal-backdrop"><div class="modal">
+      <h2>🤝 Торговля</h2>
+      ${others.length === 0 ? '<p>Нет других активных игроков.</p>' : `
+        <div class="field">
+          <label>С кем торговать</label>
+          <select id="tradeTargetSel">
+            ${others.map(o => `<option value="${o.id}" ${o.id===target.id?'selected':''}>${o.avatar} ${esc(o.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="trade-grid">
+          <fieldset>
+            <legend>Вы отдаёте (${esc(p.name)})</legend>
+            ${myProps.map(id => `<label><input type="checkbox" data-offer="${id}" ${state.tradeOffer.props.includes(id)?'checked':''}> ${esc(BOARD[id].name)}</label>`).join('') || '<span class="muted">Нет участков без домов</span>'}
+            <div style="margin-top:8px"><label>Деньги: <input type="number" id="tradeOfferMoney" value="${state.tradeOffer.money}" min="0" max="${p.money}" style="width:90px;padding:4px"></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Вы просите (${esc(target?.name || '')})</legend>
+            ${theirProps.map(id => `<label><input type="checkbox" data-request="${id}" ${state.tradeRequest.props.includes(id)?'checked':''}> ${esc(BOARD[id].name)}</label>`).join('') || '<span class="muted">Нет участков без домов</span>'}
+            <div style="margin-top:8px"><label>Деньги: <input type="number" id="tradeRequestMoney" value="${state.tradeRequest.money}" min="0" max="${target?.money || 0}" style="width:90px;padding:4px"></label></div>
+          </fieldset>
+        </div>
+        <div class="modal-actions">
+          <button class="primary" id="mSendTrade">Отправить предложение</button>
+          <button class="ghost" id="mClose">Закрыть</button>
+        </div>`}
+    </div></div>`;
+  }
+
+  if (state.modal && state.modal.type === 'tileinfo') {
+    const id = state.modal.tileId, t = BOARD[id], ts = G.tiles[id];
+    const owner = ts.ownerId ? getPlayer(G, ts.ownerId) : null;
+    m = `<div class="modal-backdrop"><div class="modal">
+      <h2>${esc(t.name)}</h2>
+      <p>Тип: <b>${t.type}</b>${t.group ? ` (${t.group})` : ''}</p>
+      ${t.price ? `<p>Цена: <b>$${t.price}</b>, залог: $${t.mortgage}</p>` : ''}
+      ${t.rent ? `<p>Рента: базовая $${t.rent[0]}, монополия $${t.rent[0]*2}, дома: $${t.rent[1]}/$${t.rent[2]}/$${t.rent[3]}/$${t.rent[4]}, отель $${t.rent[5]}</p>` : ''}
+      <p>Владелец: <b>${owner ? esc(owner.name) : 'Банк'}</b> ${ts.mortgaged ? '(в залоге)' : ''} ${ts.houses>0 ? (ts.houses===5?'🏨':'🏠'.repeat(ts.houses)) : ''}</p>
+      <div class="modal-actions"><button class="ghost" id="mClose">Закрыть</button></div>
+    </div></div>`;
+  }
+
+  if (m) {
+    const div = document.createElement('div');
+    div.innerHTML = m;
+    const node = div.firstElementChild;
+    document.body.appendChild(node);
+    bindModalHandlers(node);
+  }
+}
+
+function showTileInfo(tileId) {
+  if (state.modal === 'manage' || state.modal === 'trade') return;
+  if (state.G.pendingDebt || state.G.pendingCard || state.G.auction || state.G.phaseStep === 'buy-decision') return;
+  state.modal = { type: 'tileinfo', tileId };
+  renderModal();
+}
+
+function bindModalHandlers(node) {
+  const q = sel => node.querySelector(sel);
+  if (q('#mLeaveBtn')) q('#mLeaveBtn').onclick = resetToHome;
+  if (q('#mManageDebtBtn')) q('#mManageDebtBtn').onclick = () => { state.modal = 'manage'; renderModal(); };
+  if (q('#mBankruptBtn')) q('#mBankruptBtn').onclick = () => { state.modal = null; dispatchAction({ type: 'bankrupt' }); };
+  if (q('#mCardAck')) q('#mCardAck').onclick = () => dispatchAction({ type: 'ack-card' });
+  if (q('#mBuyBtn')) q('#mBuyBtn').onclick = () => dispatchAction({ type: 'buy' });
+  if (q('#mDeclineBtn')) q('#mDeclineBtn').onclick = () => dispatchAction({ type: 'decline-buy' });
+  if (q('#mTradeAccept')) q('#mTradeAccept').onclick = () => dispatchAction({ type: 'respond-trade', accept: true });
+  if (q('#mTradeReject')) q('#mTradeReject').onclick = () => dispatchAction({ type: 'respond-trade', accept: false });
+  if (q('#mClose')) q('#mClose').onclick = () => { state.modal = null; renderModal(); };
+
+  if (q('#mBidBtn')) q('#mBidBtn').onclick = () => {
+    const val = parseInt(q('#auctionInput').value, 10);
+    if (!val || val <= state.G.auction.highBid) return showError('Ставка должна быть выше текущей');
+    dispatchAction({ type: 'auction-bid', amount: val });
+  };
+  if (q('#mPassBtn')) q('#mPassBtn').onclick = () => dispatchAction({ type: 'auction-pass' });
+
+  node.querySelectorAll('[data-build]').forEach(b => b.onclick = () => dispatchAction({ type: 'build', tileId: Number(b.dataset.build) }));
+  node.querySelectorAll('[data-sellhouse]').forEach(b => b.onclick = () => dispatchAction({ type: 'sell-house', tileId: Number(b.dataset.sellhouse) }));
+  node.querySelectorAll('[data-mortgage]').forEach(b => b.onclick = () => dispatchAction({ type: 'mortgage', tileId: Number(b.dataset.mortgage) }));
+  node.querySelectorAll('[data-unmortgage]').forEach(b => b.onclick = () => dispatchAction({ type: 'unmortgage', tileId: Number(b.dataset.unmortgage) }));
+
+  const sel = q('#tradeTargetSel');
+  if (sel) sel.onchange = e => {
+    state.tradeTargetId = e.target.value;
+    state.tradeOffer = { money: 0, props: [] };
+    state.tradeRequest = { money: 0, props: [] };
+    renderModal();
+  };
+  node.querySelectorAll('[data-offer]').forEach(cb => cb.onchange = e => {
+    const id = Number(cb.dataset.offer);
+    if (e.target.checked) state.tradeOffer.props.push(id);
+    else state.tradeOffer.props = state.tradeOffer.props.filter(x => x !== id);
+  });
+  node.querySelectorAll('[data-request]').forEach(cb => cb.onchange = e => {
+    const id = Number(cb.dataset.request);
+    if (e.target.checked) state.tradeRequest.props.push(id);
+    else state.tradeRequest.props = state.tradeRequest.props.filter(x => x !== id);
+  });
+  if (q('#tradeOfferMoney')) q('#tradeOfferMoney').onchange = e => { state.tradeOffer.money = parseInt(e.target.value, 10) || 0; };
+  if (q('#tradeRequestMoney')) q('#tradeRequestMoney').onchange = e => { state.tradeRequest.money = parseInt(e.target.value, 10) || 0; };
+  if (q('#mSendTrade')) q('#mSendTrade').onclick = () => {
+    const offerMoney = parseInt(q('#tradeOfferMoney').value, 10) || 0;
+    const requestMoney = parseInt(q('#tradeRequestMoney').value, 10) || 0;
+    dispatchAction({
+      type: 'propose-trade',
+      toId: state.tradeTargetId,
+      offerMoney, requestMoney,
+      offerProps: [...state.tradeOffer.props],
+      requestProps: [...state.tradeRequest.props],
+    });
+    state.modal = null;
+    renderModal();
+  };
+}
+
+/* ==================== ОБРАБОТЧИКИ ЭКРАНОВ ==================== */
+function attachHomeHandlers() {
+  const nameInp = document.getElementById('nameInput');
+  nameInp?.addEventListener('input', e => { state.name = e.target.value; });
+  const codeInp = document.getElementById('codeInput');
+  codeInp?.addEventListener('input', e => { state.codeInput = e.target.value.toUpperCase(); });
+  document.getElementById('varJackpot')?.addEventListener('change', e => { state.variationJackpot = e.target.checked; });
+  document.querySelectorAll('[data-avatar]').forEach(b => b.onclick = () => { state.avatar = b.dataset.avatar; render(); });
+  document.getElementById('tabCreate')?.addEventListener('click', () => { state.tab='create'; render(); });
+  document.getElementById('tabJoin')?.addEventListener('click', () => { state.tab='join'; render(); });
+  document.getElementById('submitBtn')?.addEventListener('click', () => {
     const name = state.name.trim();
     if (!name) return showError('Введите имя');
     if (state.tab === 'create') startAsHost(name, state.avatar);
     else {
-      const code = (state.roomCodeInput || '').trim().toUpperCase();
-      if (code.length < 4) return showError('Введите код');
+      const code = (state.codeInput || '').trim().toUpperCase();
+      if (code.length < 4) return showError('Введите код комнаты');
+      state.screen = 'lobby';
+      state.G = null;
+      render();
       joinAsGuest(code, name, state.avatar);
     }
   });
-
-  // Lobby
-  const copyBtn = $('copyLink');
-  if (copyBtn) copyBtn.addEventListener('click', () => {
-    navigator.clipboard.writeText(`${location.origin}${location.pathname}?room=${state.roomCode}`);
-    copyBtn.textContent = 'Скопировано!';
-    setTimeout(() => { copyBtn.textContent = 'Скопировать ссылку'; }, 1500);
-  });
-  const lobbyVar = $('lobbyVarJackpot');
-  if (lobbyVar) lobbyVar.addEventListener('change', e => {
-    state.variationJackpot = e.target.checked;
-    if (isHost && state.G) { state.G.variationJackpot = e.target.checked; roomApi.sendMsg({ type:'lobby-state', G: state.G }); }
-  });
-
-  const startBtn = $('startBtn');
-  if (startBtn) startBtn.addEventListener('click', () => {
-    if (!isHost) return;
-    const g = createInitialGame(state.G.players, 'classic', state.variationJackpot);
-    state.G = g; state.screen = 'game';
-    roomApi.sendMsg({ type: 'state', G: state.G });
-    render();
-  });
-
-  const readyBtn = $('readyBtn');
-  if (readyBtn) readyBtn.addEventListener('click', () => {
-    const me = state.G.players.find(p => p.id === state.myId);
-    roomApi.sendMsg({ type: 'ready', ready: !me.ready }, Object.keys(room.getPeers())[0]);
-  });
-
-  // Chat
-  const chatForm = $('chatForm');
-  if (chatForm) chatForm.addEventListener('submit', e => {
-    e.preventDefault();
-    const inp = $('chatInput');
-    if (inp.value.trim()) { sendChat(inp.value.trim()); inp.value=''; }
-  });
-
-  // Game center buttons
-  const btnRoll = $('btnRoll');
-  if (btnRoll) btnRoll.addEventListener('click', () => dispatchAction({ type: 'roll' }));
-  const btnEndTurn = $('btnEndTurn');
-  if (btnEndTurn) btnEndTurn.addEventListener('click', () => dispatchAction({ type: 'end-turn' }));
-  const btnJailPay = $('btnJailPay');
-  if (btnJailPay) btnJailPay.addEventListener('click', () => dispatchAction({ type: 'jail-pay' }));
-  const btnJailCard = $('btnJailCard');
-  if (btnJailCard) btnJailCard.addEventListener('click', () => dispatchAction({ type: 'jail-card' }));
-
-  const btnManage = $('btnManage');
-  if (btnManage) btnManage.addEventListener('click', () => { state.showModal = 'manage'; render(); });
-  const btnTrade = $('btnTrade');
-  if (btnTrade) btnTrade.addEventListener('click', () => { state.showModal = 'trade'; render(); });
-
-  const leaveBtn = $('leaveBtn');
-  if (leaveBtn) leaveBtn.addEventListener('click', resetToHome);
-  const endLeaveBtn = $('endLeaveBtn');
-  if (endLeaveBtn) endLeaveBtn.addEventListener('click', resetToHome);
-
-  // Modal buttons
-  const mBuy = $('mBuyBtn'); if (mBuy) mBuy.addEventListener('click', () => dispatchAction({ type:'buy' }));
-  const mDecline = $('mDeclineBtn'); if (mDecline) mDecline.addEventListener('click', () => dispatchAction({ type:'decline-buy' }));
-  const cardAck = $('cardAckBtn'); if (cardAck) cardAck.addEventListener('click', () => dispatchAction({ type:'ack-card' }));
-  const debtManage = $('debtManageBtn'); if (debtManage) debtManage.addEventListener('click', () => { state.showModal='manage'; render(); });
-  const debtBankrupt = $('debtBankruptBtn'); if (debtBankrupt) debtBankrupt.addEventListener('click', () => dispatchAction({ type:'declare-bankrupt' }));
-  const tradeAccept = $('tradeAcceptBtn'); if (tradeAccept) tradeAccept.addEventListener('click', () => dispatchAction({ type:'respond-trade', accept:true }));
-  const tradeReject = $('tradeRejectBtn'); if (tradeReject) tradeReject.addEventListener('click', () => dispatchAction({ type:'respond-trade', accept:false }));
-
-  const auctionBid = $('auctionBidBtn');
-  if (auctionBid) auctionBid.addEventListener('click', () => {
-    const val = parseInt($('auctionInput').value, 10);
-    if (!val || val <= state.G.auction.highBid) return showError('Ставка должна быть больше текущей');
-    dispatchAction({ type:'auction-bid', amount: val });
-  });
-  const auctionPass = $('auctionPassBtn');
-  if (auctionPass) auctionPass.addEventListener('click', () => dispatchAction({ type:'auction-pass' }));
-
-  const closeModalBtn = $('closeModalBtn');
-  if (closeModalBtn) closeModalBtn.addEventListener('click', () => { state.showModal = null; render(); });
-
-  // Manage buttons
-  document.querySelectorAll('[data-build]').forEach(b => b.addEventListener('click', () => {
-    dispatchAction({ type:'build', tileId: Number(b.dataset.build) });
-  }));
-  document.querySelectorAll('[data-sellhouse]').forEach(b => b.addEventListener('click', () => {
-    dispatchAction({ type:'sell-house', tileId: Number(b.dataset.sellhouse) });
-  }));
-  document.querySelectorAll('[data-mortgage]').forEach(b => b.addEventListener('click', () => {
-    dispatchAction({ type:'mortgage', tileId: Number(b.dataset.mortgage) });
-  }));
-  document.querySelectorAll('[data-unmortgage]').forEach(b => b.addEventListener('click', () => {
-    dispatchAction({ type:'unmortgage', tileId: Number(b.dataset.unmortgage) });
-  }));
-
-  // Trade builder
-  const tradeTargetSelect = $('tradeTargetSelect');
-  if (tradeTargetSelect) tradeTargetSelect.addEventListener('change', e => {
-    state.tradeBuilder.targetId = e.target.value;
-    state.tradeBuilder.offerProps = [];
-    state.tradeBuilder.requestProps = [];
-    render();
-  });
-  document.querySelectorAll('[data-offer]').forEach(cb => cb.addEventListener('change', e => {
-    const id = Number(cb.dataset.offer);
-    if (e.target.checked) state.tradeBuilder.offerProps.push(id);
-    else state.tradeBuilder.offerProps = state.tradeBuilder.offerProps.filter(x => x !== id);
-  }));
-  document.querySelectorAll('[data-request]').forEach(cb => cb.addEventListener('change', e => {
-    const id = Number(cb.dataset.request);
-    if (e.target.checked) state.tradeBuilder.requestProps.push(id);
-    else state.tradeBuilder.requestProps = state.tradeBuilder.requestProps.filter(x => x !== id);
-  }));
-  const sendTradeBtn = $('sendTradeBtn');
-  if (sendTradeBtn) sendTradeBtn.addEventListener('click', () => {
-    const offerMoney = parseInt($('offerMoneyInput').value, 10) || 0;
-    const requestMoney = parseInt($('requestMoneyInput').value, 10) || 0;
-    dispatchAction({
-      type: 'propose-trade',
-      toId: state.tradeBuilder.targetId,
-      offerMoney, requestMoney,
-      offerProps: state.tradeBuilder.offerProps,
-      requestProps: state.tradeBuilder.requestProps,
-    });
-    state.showModal = null; render();
-  });
-
-  // Автоскролл чата и лога
-  const chatBox = $('chatBox');
-  if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-  const logBox = $('logBox');
-  if (logBox) logBox.scrollTop = logBox.scrollHeight;
 }
 
-// Обновляем таймер каждую секунду, если мы в игре
-setInterval(() => {
-  if (state.screen === 'game' && state.G && state.G.phase === 'playing') {
-    const center = $('boardCenter');
-    if (center) center.innerHTML = `<div class="board-logo">MONOPOLY</div>${renderCenterControls()}`;
-  }
-}, 1000);
+function attachLobbyHandlers() {
+  document.getElementById('copyLink')?.addEventListener('click', e => {
+    const url = `${location.origin}${location.pathname}?room=${state.roomCode}`;
+    navigator.clipboard.writeText(url);
+    e.target.textContent = '✅ Скопировано!';
+    setTimeout(() => { e.target.textContent = '📋 Скопировать ссылку'; }, 1500);
+  });
+  document.getElementById('lobbyVar')?.addEventListener('change', e => {
+    state.variationJackpot = e.target.checked;
+    if (state.isHost && state.G) {
+      state.G.variationJackpot = e.target.checked;
+      sendMsg?.({ type: 'lobby-state', G: state.G });
+    }
+  });
+  document.getElementById('leaveBtn')?.addEventListener('click', resetToHome);
+  document.getElementById('chatForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = document.getElementById('chatInput');
+    const t = inp.value.trim();
+    if (!t) return;
+    sendChat(t);
+    inp.value = '';
+  });
+  updateChatBox();
+}
+
+function attachGameHandlers() {
+  document.getElementById('btnManage')?.addEventListener('click', () => {
+    if (state.G.pendingDebt && state.G.pendingDebt.playerId !== state.myId) return showError('Ждите окончания хода');
+    state.modal = 'manage';
+    renderModal();
+  });
+  document.getElementById('btnTrade')?.addEventListener('click', () => {
+    if (state.G.pendingDebt) return showError('Сначала погасите долг');
+    if (state.G.auction || state.G.pendingCard) return showError('Сейчас идёт другое действие');
+    state.modal = 'trade';
+    renderModal();
+  });
+  document.getElementById('leaveBtn')?.addEventListener('click', resetToHome);
+  document.getElementById('chatForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = document.getElementById('chatInput');
+    const t = inp.value.trim();
+    if (!t) return;
+    sendChat(t);
+    inp.value = '';
+  });
+  updateChatBox();
+}
 
 render();
 </script>
