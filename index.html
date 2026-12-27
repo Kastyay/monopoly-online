@@ -387,6 +387,14 @@
 .owner-line{background:#edf3f9;padding:10px;border-radius:9px;color:#17263a;overflow-wrap:anywhere}
 .tile-actions{gap:7px;flex-wrap:wrap}
 .modal{max-height:93dvh;overflow:auto}
+
+.board{width:min(100%,calc(120vh - 20px));container-type:inline-size;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:repeat(11,minmax(0,1fr))}
+.tile{font-size:clamp(7px,1.29cqw,14px)}
+.tile .tname{line-height:1.09;hyphens:auto}
+.tile .tprice{font-size:1em}
+.center-log{font-size:clamp(12px,1.75cqw,17px)}
+.tile.owned .houses-badge{font-size:.92em}
+@media(min-width:1101px){.game-layout{grid-template-columns:clamp(185px,16vw,230px) minmax(0,1fr) clamp(215px,18vw,270px)}}
 </style>
 </head>
 <body>
@@ -427,7 +435,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 </script>
 <script type="module">
 function connectRoom(code,host){
- const target='board-v6-'+code, selfId=host?target:'p-'+crypto.randomUUID();
+ const target='board-v7-'+code, selfId=host?target:'p-'+crypto.randomUUID();
  const local=new BroadcastChannel(target), links=new Map();
  let peer, receive, left, closed=false, status=host?'Регистрация комнаты…':'Подключение к хосту…';
  function update(s){
@@ -1031,6 +1039,7 @@ function declareBankrupt(G, pid) {
 }
 
 /* ==================== АУКЦИОН ==================== */
+const nextBid = a => (a.highBidderId ? a.highBid : BOARD[a.tileId].price) + 10;
 function startAuction(G, tileId) {
   const alive = G.players.filter(p => !p.bankrupt);
   const cp = curPlayer(G);
@@ -1045,7 +1054,7 @@ function startAuction(G, tileId) {
   };
   G.phaseStep = 'auction';
   touchDeadline(G, 30);
-  addLog(G, `🔨 Аукцион: <b>${esc(BOARD[tileId].name)}</b> (старт $10).`);
+  addLog(G, `🔨 Аукцион: <b>${esc(BOARD[tileId].name)}</b> (старт $${nextBid(G.auction)}).`);
   setEvent(G, 'auctionStart', { tileId });
 }
 
@@ -1053,7 +1062,7 @@ function finishAuction(G) {
   const a = G.auction;
   if (!a) return;
   const tile = BOARD[a.tileId];
-  if (a.highBidderId && a.highBid >= 10) {
+  if (a.highBidderId && a.highBid >= tile.price + 10) {
     const winner = getPlayer(G, a.highBidderId);
     if (winner && winner.money >= a.highBid) {
       winner.money -= a.highBid;
@@ -1354,8 +1363,8 @@ function applyAction(G, pid, action) {
     if (!a) return;
     const curId = a.bidders[a.currentIdx];
     if (curId !== pid) return;
-    const amount = Math.floor(action.amount);
-    if (!amount || amount <= a.highBid || amount > p.money) return;
+    const amount = nextBid(a);
+    if (action.amount !== amount || amount > p.money) return;
     a.highBid = amount; a.highBidderId = pid;
     addLog(G, `🔨 <b>${esc(p.name)}</b> ставит <b>$${amount}</b>.`);
     if (a.bidders.length <= 1) { finishAuction(G); return; }
@@ -2069,7 +2078,7 @@ function updateGameUI() {
         badge.className = 'houses-badge';
         el.appendChild(badge);
       }
-      badge.textContent = ts.houses === 5 ? '🏨' : '🏠'.repeat(ts.houses);
+      badge.textContent = ts.houses === 5 ? '🏨' : '🏠×'+ts.houses;
     } else if (badge) badge.remove();
 
     let av = el.querySelector('.owner-av');
@@ -2168,7 +2177,7 @@ function handleEvent(e, G) {
       break;
     case 'auctionStart':
       playSound('auction');
-      showBanner(`🔨 Аукцион: «${tile?.name || ''}» (старт $10)`, 'gold');
+      showBanner(`🔨 Аукцион: «${tile?.name || ''}» (старт $${tile.price+10})`, 'gold');
       break;
     case 'auctionWin':
       playSound('buy');
@@ -2676,19 +2685,13 @@ function renderModal() {
     const curId = a.bidders[a.currentIdx];
     const bidder = getPlayer(G, curId);
     const isMy = curId === state.myId;
-    const minBid = a.highBid + 1;
-    const defaultBid = a.highBid + 10;
+    const defaultBid = nextBid(a);
     m = `<div class="modal-backdrop"><div class="modal">
       <h2>🔨 Аукцион: ${esc(tile.name)}</h2>
-      <p>Текущая ставка: <b>$${a.highBid}</b> ${a.highBidderId ? `(${esc(getPlayer(G, a.highBidderId)?.name || '')})` : '(нет)'}</p>
+      <p>Цена участка <b>$${tile.price}</b> · Шаг <b>+$10</b></p><p>Текущая ставка <b>${a.highBidderId?"$"+a.highBid:"—"}</b> ${a.highBidderId ? `(${esc(getPlayer(G, a.highBidderId)?.name || '')})` : '(нет)'}</p>
       <p>Ходит: <b>${esc(bidder?.name || '')}</b> ${isMy?'(вы)':''}</p>
       ${isMy ? `
-        <div class="field">
-          <label>Ваша ставка (от $${minBid} до $${bidder.money})</label>
-          <input id="auctionInput" type="number" value="${Math.min(defaultBid, bidder.money)}" min="${minBid}" max="${bidder.money}">
-        </div>
-        <div class="modal-actions">
-          <button class="primary" id="mBidBtn">Поставить</button>
+        <p>Ваш баланс <b>$${bidder.money}</b>${bidder.money<defaultBid?" · Недостаточно денег":""}</p><div class="modal-actions"><button class="primary" id="mBidBtn" ${bidder.money<defaultBid?"disabled":""}>Поставить $${defaultBid}</button>
           ${a.highBidderId !== curId ? `<button class="ghost" id="mPassBtn">Пас</button>` : ''}
         </div>` : `<p class="muted">Ожидание ставки…</p>`}
     </div></div>`;
@@ -2803,8 +2806,7 @@ function bindModalHandlers(node) {
   };
 
   if (q('#mBidBtn')) q('#mBidBtn').onclick = () => {
-    const val = parseInt(q('#auctionInput').value, 10);
-    if (!val || val <= state.G.auction.highBid) return showError('Ставка должна быть выше текущей');
+    const val = nextBid(state.G.auction);
     dispatchAction({ type: 'auction-bid', amount: val });
   };
   if (q('#mPassBtn')) q('#mPassBtn').onclick = () => dispatchAction({ type: 'auction-pass' });
