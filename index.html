@@ -130,7 +130,7 @@
     display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0;
   }
 
-  /* Карточки игроков (классические) */
+  /* Карточки игроков */
   .pcard {
     display: flex; align-items: center; gap: 8px; padding: 8px 10px;
     border: 2px solid var(--border); border-radius: 10px; background: #fff;
@@ -191,11 +191,25 @@
   .tile.left { flex-direction: row; }
   .tile.right { flex-direction: row-reverse; }
 
-  .tile .bar { background: #888; flex-shrink: 0; border: 0 solid var(--border); }
-  .tile.bottom .bar { height: 20%; width: 100%; border-bottom-width: 1px; }
-  .tile.top .bar { height: 20%; width: 100%; border-top-width: 1px; }
-  .tile.left .bar { width: 20%; height: 100%; border-right-width: 1px; }
-  .tile.right .bar { width: 20%; height: 100%; border-left-width: 1px; }
+  /* Полоса группы: специфичность выше, чем у .tile .bar */
+  .tile .bar {
+    background: #ccc; flex-shrink: 0; border: 0 solid var(--border);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .tile.bottom .bar { height: 22%; width: 100%; border-bottom-width: 1px; }
+  .tile.top .bar { height: 22%; width: 100%; border-top-width: 1px; }
+  .tile.left .bar { width: 22%; height: 100%; border-right-width: 1px; }
+  .tile.right .bar { width: 22%; height: 100%; border-left-width: 1px; }
+
+  /* Каноническая палитра Монополии — одинаковая для всех клеток одной группы */
+  .tile .bar.g-brown { background: #955436; }
+  .tile .bar.g-light-blue { background: #aae0fa; }
+  .tile .bar.g-pink { background: #d93a96; }
+  .tile .bar.g-orange { background: #f7941d; }
+  .tile .bar.g-red { background: #ed1b24; }
+  .tile .bar.g-yellow { background: #fef200; }
+  .tile .bar.g-green { background: #1fb25a; }
+  .tile .bar.g-dark-blue { background: #0072bb; }
 
   .tile .tname {
     font-weight: 800; line-height: 1.05; text-align: center;
@@ -212,11 +226,6 @@
     background: rgba(255,255,255,.9); border: 1px solid #000; border-radius: 3px;
     padding: 0 2px; font-weight: 800; line-height: 1.2;
   }
-
-  .g-brown { background: #8b4513; } .g-light-blue { background: #87ceeb; }
-  .g-pink { background: #d87093; } .g-orange { background: #ffa500; }
-  .g-red { background: #dc143c; } .g-yellow { background: #ffd700; }
-  .g-green { background: #228b22; } .g-dark-blue { background: #1e3a8a; }
 
   /* Центр поля */
   .board-center {
@@ -311,7 +320,7 @@
   .trade-grid legend { font-weight: 800; padding: 0 4px; }
   .trade-grid label { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; cursor: pointer; }
 
-  /* Карточка клетки при клике */
+  /* Карточка клетки */
   .tile-card-head {
     display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
     padding-bottom: 10px; border-bottom: 2px dashed #d6ccb5;
@@ -427,8 +436,8 @@ const CHEST_CARDS = [
 ];
 
 const GROUP_COLORS = {
-  brown:'#8b4513','light-blue':'#87ceeb',pink:'#d87093',orange:'#ffa500',
-  red:'#dc143c',yellow:'#ffd700',green:'#228b22','dark-blue':'#1e3a8a'
+  brown:'#955436','light-blue':'#aae0fa',pink:'#d93a96',orange:'#f7941d',
+  red:'#ed1b24',yellow:'#fef200',green:'#1fb25a','dark-blue':'#0072bb'
 };
 const GROUP_NAMES = {
   brown:'Коричневая группа','light-blue':'Голубая группа',pink:'Розовая группа',
@@ -438,7 +447,7 @@ const GROUP_NAMES = {
 
 /* ==================== СОСТОЯНИЕ ==================== */
 const state = {
-  screen: 'home', // home | lobby | game
+  screen: 'home',
   tab: 'create',
   name: '', avatar: AVATARS[0],
   codeInput: '',
@@ -485,7 +494,7 @@ function createInitialGame(players, variationJackpot) {
     tiles: BOARD.map(() => ({ ownerId: null, mortgaged: false, houses: 0 })),
     currentPlayerIndex: 0,
     dice: null, doublesCount: 0, hasRolled: false,
-    phaseStep: 'roll', // roll | jail | buy-decision | auction | card | debt | action | end
+    phaseStep: 'roll',
     pendingBuy: null, pendingCard: null, pendingDebt: null, pendingTrade: null, auction: null,
     jackpot: 0, turnNumber: 1,
     deadline: Date.now() + 60000,
@@ -544,7 +553,7 @@ function payTo(G, payerId, amount, creditorId = null) {
   G.pendingDebt = { playerId: payerId, amount, creditorId };
   G.phaseStep = 'debt';
   state.modal = null;
-  touchDeadline(G, 90);
+  touchDeadline(G, 180);
   addLog(G, `⚠️ <b>${esc(p.name)}</b> должен заплатить <b>$${amount}</b>${creditorId ? ' игроку ' + esc(getPlayer(G, creditorId)?.name || '') : ' банку'}.`);
   return false;
 }
@@ -572,21 +581,23 @@ function resolveDebt(G) {
   }
   addLog(G, `✅ <b>${esc(p.name)}</b> погасил долг <b>$${d.amount}</b>.`);
   G.pendingDebt = null;
+  G.phaseStep = 'action';
   if (state.modal === 'manage') state.modal = null;
   if (G.phase !== 'ended') afterActionResolved(G, p);
 }
 
 function afterActionResolved(G, p) {
   if (G.phase === 'ended' || G.pendingDebt || G.pendingCard || G.pendingBuy || G.auction || G.pendingTrade) return;
-  if (G.phaseStep === 'auction' || G.phaseStep === 'card' || G.phaseStep === 'buy-decision' || G.phaseStep === 'debt') return;
+  if (G.phaseStep === 'auction' || G.phaseStep === 'card' || G.phaseStep === 'debt') return;
   if (!p.inJail && G.doublesCount > 0 && G.doublesCount < 3) {
     G.phaseStep = 'roll';
     G.hasRolled = false;
     addLog(G, `🎲 У <b>${esc(p.name)}</b> дубль — бросает ещё раз!`);
+    touchDeadline(G, 60);
   } else {
     G.phaseStep = p.inJail ? 'jail' : 'action';
+    touchDeadline(G, G.phaseStep === 'action' ? 120 : 60);
   }
-  touchDeadline(G, 60);
 }
 
 function sendToJail(G, p) {
@@ -642,6 +653,7 @@ function declareBankrupt(G, pid) {
   }
   p.money = 0;
   G.pendingDebt = null;
+  state.modal = null;
   addLog(G, `💥 <b>${esc(p.name)}</b> объявляет банкротство!`);
 
   const alive = G.players.filter(x => !x.bankrupt);
@@ -652,6 +664,7 @@ function declareBankrupt(G, pid) {
   } else if (curPlayer(G).bankrupt) {
     nextPlayer(G);
   } else {
+    G.phaseStep = 'action';
     afterActionResolved(G, p);
   }
 }
@@ -670,7 +683,7 @@ function startAuction(G, tileId) {
     highBidderId: null,
   };
   G.phaseStep = 'auction';
-  touchDeadline(G, 25);
+  touchDeadline(G, 30);
   addLog(G, `🔨 Аукцион: <b>${esc(BOARD[tileId].name)}</b> (старт $10).`);
 }
 
@@ -708,7 +721,7 @@ function drawCard(G, p, deckType) {
   const card = cards[idx];
   G.pendingCard = { playerId: p.id, deckType, text: card.text, effect: card };
   G.phaseStep = 'card';
-  touchDeadline(G, 30);
+  touchDeadline(G, 40);
 }
 
 function applyCard(G, pid, card) {
@@ -794,7 +807,7 @@ function applyCard(G, pid, card) {
     } else if (!ts.ownerId) {
       G.pendingBuy = { playerId: pid, tileId: pos };
       G.phaseStep = 'buy-decision';
-      touchDeadline(G, 30);
+      touchDeadline(G, 40);
     }
   }
 }
@@ -811,7 +824,7 @@ function resolveLanding(G, p) {
     if (!ts.ownerId) {
       G.pendingBuy = { playerId: p.id, tileId: tile.id };
       G.phaseStep = 'buy-decision';
-      touchDeadline(G, 30);
+      touchDeadline(G, 40);
     } else if (ts.ownerId !== p.id) {
       const owner = getPlayer(G, ts.ownerId);
       if (owner && !owner.bankrupt) {
@@ -937,6 +950,7 @@ function applyAction(G, pid, action) {
     p.properties.push(tid);
     addLog(G, `🏠 <b>${esc(p.name)}</b> покупает «${esc(tile.name)}» за <b>$${tile.price}</b>.`);
     G.pendingBuy = null;
+    G.phaseStep = 'action';
     afterActionResolved(G, p);
     return;
   }
@@ -965,7 +979,7 @@ function applyAction(G, pid, action) {
       finishAuction(G); return;
     }
     a.currentIdx = next;
-    touchDeadline(G, 25);
+    touchDeadline(G, 30);
     return;
   }
 
@@ -979,20 +993,18 @@ function applyAction(G, pid, action) {
     if (a.bidders.length <= 1) {
       finishAuction(G); return;
     }
-    // Убираем текущего из списка
     a.bidders.splice(a.currentIdx, 1);
     if (a.bidders.length === 1) {
       if (a.highBidderId) {
         finishAuction(G); return;
       } else {
-        // Остался один игрок без ставки — даём ему шанс поставить $10 или пас
         a.currentIdx = 0;
-        touchDeadline(G, 25);
+        touchDeadline(G, 30);
         return;
       }
     }
     if (a.currentIdx >= a.bidders.length) a.currentIdx = 0;
-    touchDeadline(G, 25);
+    touchDeadline(G, 30);
     return;
   }
 
@@ -1029,6 +1041,7 @@ function applyAction(G, pid, action) {
     if (ts.houses > minH) return showError('Стройте равномерно');
     if (p.money < tile.houseCost) return showError('Недостаточно денег');
     p.money -= tile.houseCost; ts.houses++;
+    touchDeadline(G, 120);
     addLog(G, `🏗 <b>${esc(p.name)}</b> строит ${ts.houses===5?'отель':'дом'} на «${esc(tile.name)}».`);
     return;
   }
@@ -1042,6 +1055,7 @@ function applyAction(G, pid, action) {
     ts.houses--;
     const refund = Math.floor(tile.houseCost / 2);
     p.money += refund;
+    touchDeadline(G, G.pendingDebt ? 180 : 120);
     addLog(G, `🧱 <b>${esc(p.name)}</b> продаёт дом на «${esc(tile.name)}» за $${refund}.`);
     if (G.pendingDebt && G.pendingDebt.playerId === pid) resolveDebt(G);
     return;
@@ -1055,6 +1069,7 @@ function applyAction(G, pid, action) {
       if (gIds.some(id => G.tiles[id].houses > 0)) return showError('Сначала продайте дома в группе');
     }
     ts.mortgaged = true; p.money += tile.mortgage;
+    touchDeadline(G, G.pendingDebt ? 180 : 120);
     addLog(G, `🏦 <b>${esc(p.name)}</b> закладывает «${esc(tile.name)}» за $${tile.mortgage}.`);
     if (G.pendingDebt && G.pendingDebt.playerId === pid) resolveDebt(G);
     return;
@@ -1067,6 +1082,7 @@ function applyAction(G, pid, action) {
     const cost = Math.ceil(tile.mortgage * 1.1);
     if (p.money < cost) return showError('Недостаточно денег');
     p.money -= cost; ts.mortgaged = false;
+    touchDeadline(G, 120);
     addLog(G, `🏦 <b>${esc(p.name)}</b> выкупает «${esc(tile.name)}» за $${cost}.`);
     return;
   }
@@ -1096,7 +1112,7 @@ function applyAction(G, pid, action) {
       offerMoney, requestMoney, offerProps, requestProps: reqProps,
       offerJail, requestJail,
     };
-    touchDeadline(G, 60);
+    touchDeadline(G, 90);
     addLog(G, `🤝 <b>${esc(p.name)}</b> предлагает сделку <b>${esc(to.name)}</b>.`);
     return;
   }
@@ -1320,7 +1336,7 @@ function startHostTicker() {
   clearInterval(hostTicker);
   hostTicker = setInterval(() => {
     if (!state.isHost || !state.G || state.G.phase !== 'playing') return;
-    if (state.modal === 'manage' || state.modal === 'trade') return; // пауза, пока открыто меню
+    if (state.modal === 'manage' || state.modal === 'trade') return;
     if (Date.now() < state.G.deadline) return;
     const G = state.G, cp = curPlayer(G);
 
@@ -1886,7 +1902,6 @@ function renderModal() {
 
   let m = null;
 
-  // Если открыта карточка клетки (просмотр) — показываем поверх всего
   if (state.modal && state.modal.type === 'tile') {
     m = renderTileCardHTML(state.modal.tileId);
   } else if (state.modal === 'manage' && !G.pendingCard && !G.auction && G.phase !== 'ended') {
