@@ -153,7 +153,7 @@
   .pc-dots { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 3px; }
   .pdot { width: 9px; height: 9px; border: 1px solid #000; border-radius: 2px; }
 
-  /* Поле на весь экран */
+  /* Поле */
   .board-wrap {
     display: flex; align-items: center; justify-content: center;
     min-width: 0; min-height: 0; height: 100%;
@@ -191,7 +191,6 @@
   .tile.left { flex-direction: row; }
   .tile.right { flex-direction: row-reverse; }
 
-  /* Полоса группы: специфичность выше, чем у .tile .bar */
   .tile .bar {
     background: #ccc; flex-shrink: 0; border: 0 solid var(--border);
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.25);
@@ -201,7 +200,6 @@
   .tile.left .bar { width: 22%; height: 100%; border-right-width: 1px; }
   .tile.right .bar { width: 22%; height: 100%; border-left-width: 1px; }
 
-  /* Каноническая палитра Монополии — одинаковая для всех клеток одной группы */
   .tile .bar.g-brown { background: #955436; }
   .tile .bar.g-light-blue { background: #aae0fa; }
   .tile .bar.g-pink { background: #d93a96; }
@@ -225,6 +223,14 @@
     position: absolute; top: 1px; right: 1px; font-size: .85em; z-index: 4;
     background: rgba(255,255,255,.9); border: 1px solid #000; border-radius: 3px;
     padding: 0 2px; font-weight: 800; line-height: 1.2;
+  }
+  .tile .owner-av {
+    position: absolute; bottom: 1px; left: 1px;
+    width: clamp(9px, 1.2vw, 15px); height: clamp(9px, 1.2vw, 15px);
+    border-radius: 50%; background: #fff; border: 1.5px solid #000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(6px, 0.8vw, 10px); z-index: 6;
+    box-shadow: 0 0 2px rgba(0,0,0,.5);
   }
 
   /* Центр поля */
@@ -262,11 +268,11 @@
     font-size: clamp(18px, 2.2vw, 26px); font-weight: 900;
     box-shadow: 2px 2px 0 var(--border);
   }
-  .die.rolling { animation: rollAnim .35s ease; }
+  .die.rolling { animation: rollAnim .25s linear infinite; }
   @keyframes rollAnim {
-    0%,100% { transform: rotate(0) scale(1); }
-    25% { transform: rotate(-14deg) scale(1.1); }
-    75% { transform: rotate(14deg) scale(1.1); }
+    0% { transform: rotate(-8deg) scale(1.05); }
+    50% { transform: rotate(8deg) scale(1.1); }
+    100% { transform: rotate(-8deg) scale(1.05); }
   }
   .status-pill {
     background: rgba(255,255,255,.92); border: 2px solid var(--border);
@@ -283,7 +289,7 @@
     border-radius: 50%; background: #fff; border: 2px solid #000;
     display: flex; align-items: center; justify-content: center;
     font-size: clamp(11px, 1.3vw, 15px); transform: translate(-50%, -50%);
-    transition: left .14s ease, top .14s ease, transform .15s;
+    transition: left .12s ease, top .12s ease, transform .15s;
     box-shadow: 1px 2px 4px rgba(0,0,0,.45); z-index: 25;
   }
   .token.active-token {
@@ -299,11 +305,18 @@
   }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .modal {
+    position: relative;
     background: var(--panel); border: 3px solid var(--border); border-radius: 12px;
     padding: 20px; max-width: 520px; width: 100%; max-height: 88vh; overflow-y: auto;
     box-shadow: 8px 8px 0 var(--border); animation: popIn .18s ease;
   }
   @keyframes popIn { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-x {
+    position: absolute; top: 10px; right: 10px; width: 28px; height: 28px;
+    border-radius: 50%; border: 2px solid var(--border); background: #fff;
+    font-weight: 900; cursor: pointer; line-height: 1;
+  }
+  .modal-x:hover { background: var(--bg-alt); }
   .modal-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
   .modal-actions button { flex: 1; min-width: 120px; }
 
@@ -320,7 +333,6 @@
   .trade-grid legend { font-weight: 800; padding: 0 4px; }
   .trade-grid label { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; cursor: pointer; }
 
-  /* Карточка клетки */
   .tile-card-head {
     display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
     padding-bottom: 10px; border-bottom: 2px dashed #d6ccb5;
@@ -330,6 +342,36 @@
   .rent-table td { padding: 5px 8px; border-bottom: 1px solid #ddd; }
   .rent-table tr:last-child td { border-bottom: none; }
   .rent-table .cur-row { background: #fff3cd; font-weight: 800; }
+  .owner-line { margin: 8px 0; font-size: 14px; }
+  .owner-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid #000; margin-right: 4px; vertical-align: -1px; }
+  .mortgaged-info { background: #fdecea; border: 2px solid var(--red); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+  .tile-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; padding-top: 10px; border-top: 2px dashed #d6ccb5; }
+  .tile-actions button { flex: 1 1 44%; }
+
+  /* Баннеры и звук */
+  #bannerLayer {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 120; display: flex; flex-direction: column; gap: 8px; align-items: center;
+    pointer-events: none; width: min(92vw, 560px);
+  }
+  .banner {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 10px;
+    padding: 10px 16px; font-weight: 800; font-size: 14px; text-align: center;
+    box-shadow: 5px 5px 0 var(--border); opacity: 0; transform: translateY(-16px);
+    transition: opacity .22s ease, transform .22s ease; width: 100%;
+  }
+  .banner.show { opacity: 1; transform: translateY(0); }
+  .banner-buy { background: #eaf7ef; border-color: var(--green); }
+  .banner-warn { background: #fdecea; border-color: var(--red); }
+  .banner-gold { background: #fff6d6; border-color: var(--gold); }
+  .sound-toggle {
+    position: fixed; top: 10px; right: 10px; z-index: 130;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--panel);
+    font-size: 18px; cursor: pointer; box-shadow: 3px 3px 0 var(--border);
+  }
+  .sound-toggle:hover { transform: translateY(-1px); }
+  .sound-toggle.muted { opacity: .6; filter: grayscale(1); }
 
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -350,7 +392,7 @@ const AVATARS = ['🎩','🚗','🐕','🚢','👞','🧵','🏦','🎪'];
 const PCOLORS = ['#c8102e','#1d4ed8','#00703c','#d97706','#7c3aed','#0e7490','#be185d','#4b5563'];
 const MAX_PLAYERS = 8;
 const START_MONEY = 1500;
-const APP_ID = 'monopoly-online-v3';
+const APP_ID = 'monopoly-online-v4';
 const GO_SALARY = 200;
 const JAIL_FINE = 50;
 
@@ -459,9 +501,17 @@ const state = {
   tradeTargetId: null,
   tradeOffer: { money: 0, props: [], jailCards: 0 },
   tradeRequest: { money: 0, props: [], jailCards: 0 },
+  diceAnimUntil: 0,
+  tokenDelayTimer: null,
+  diceAnimInterval: null,
+  diceAnimTimeout: null,
 };
 
 let room = null, sendMsg = null, hostId = null, joinInterval = null, hostTicker = null;
+let lastSeenEventSeq = 0;
+let lastDiceSig = '';
+let lastTurnNumber = 0;
+
 const root = document.getElementById('root');
 
 /* ==================== УТИЛИТЫ ==================== */
@@ -471,12 +521,198 @@ const rollDie = () => 1 + Math.floor(Math.random()*6);
 function shuffle(a) { const r=[...a]; for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; } return r; }
 
 function showError(text) {
+  playSound('error');
   const t = document.createElement('div');
   t.className = 'toast'; t.textContent = text;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 3200);
 }
 function touchDeadline(G, sec = 60) { G.deadline = Date.now() + sec * 1000; }
+function getDiceSig(G) {
+  if (!G || !G.dice) return '';
+  return `${G.rollSeq || 0}-${G.dice[0]}-${G.dice[1]}`;
+}
+function setEvent(G, type, data = {}) {
+  if (!G) return;
+  G.eventSeq = (G.eventSeq || 0) + 1;
+  const ev = { seq: G.eventSeq, type, ...data, ts: Date.now() };
+  G.events = G.events || [];
+  G.events.push(ev);
+  if (G.events.length > 30) G.events.shift();
+  G.lastEvent = ev;
+}
+
+/* ==================== ЗВУК ==================== */
+let audioCtx = null;
+let soundEnabled = localStorage.getItem('mono_sound') !== 'off';
+
+function ensureAudio() {
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch {}
+}
+
+function tone(freq, dur, opts = {}) {
+  if (!audioCtx) return;
+  try {
+    const { type = 'sine', gain = 0.05, when = 0, freqEnd = null } = opts;
+    const t0 = audioCtx.currentTime + when;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, gain), t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  } catch {}
+}
+
+function noiseBurst(dur = 0.05, gain = 0.04, when = 0) {
+  if (!audioCtx) return;
+  try {
+    const sr = audioCtx.sampleRate;
+    const len = Math.max(1, Math.floor(sr * dur));
+    const buf = audioCtx.createBuffer(1, len, sr);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const g = audioCtx.createGain();
+    const t0 = audioCtx.currentTime + when;
+    g.gain.setValueAtTime(gain, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(g); g.connect(audioCtx.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  } catch {}
+}
+
+function playSound(name) {
+  if (!soundEnabled) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  try {
+    switch (name) {
+      case 'dice':
+        noiseBurst(0.04, 0.045, 0); noiseBurst(0.04, 0.045, 0.09);
+        noiseBurst(0.05, 0.05, 0.18); tone(240, 0.08, { type:'triangle', gain:0.03, when:0.2, freqEnd:180 });
+        break;
+      case 'move':
+        tone(900, 0.025, { type:'square', gain:0.012 });
+        break;
+      case 'land':
+        tone(520, 0.07, { type:'triangle', gain:0.035, freqEnd:720 });
+        break;
+      case 'buy':
+        tone(523.25, 0.12, { gain:0.05, when:0 });
+        tone(659.25, 0.12, { gain:0.05, when:0.07 });
+        tone(783.99, 0.18, { gain:0.05, when:0.14 });
+        noiseBurst(0.05, 0.03, 0.02);
+        break;
+      case 'coins':
+        tone(1200, 0.05, { type:'square', gain:0.03 });
+        tone(1600, 0.07, { type:'square', gain:0.03, when:0.05 });
+        break;
+      case 'tax':
+        tone(280, 0.2, { type:'sawtooth', gain:0.03, freqEnd:130 });
+        break;
+      case 'build':
+        noiseBurst(0.06, 0.05); tone(180, 0.1, { type:'square', gain:0.025, when:0.02 });
+        break;
+      case 'sellHouse':
+        tone(600, 0.1, { type:'triangle', gain:0.035, freqEnd:380 });
+        break;
+      case 'mortgage':
+        tone(210, 0.25, { type:'sawtooth', gain:0.03, freqEnd:110 });
+        break;
+      case 'unmortgage':
+        tone(300, 0.12, { type:'triangle', gain:0.035, freqEnd:600 });
+        tone(600, 0.12, { gain:0.035, when:0.12 });
+        break;
+      case 'card':
+        tone(440, 0.08, { gain:0.035 });
+        tone(587, 0.08, { gain:0.035, when:0.08 });
+        tone(740, 0.12, { gain:0.035, when:0.16 });
+        break;
+      case 'jail':
+        noiseBurst(0.22, 0.04);
+        tone(110, 0.3, { type:'sawtooth', gain:0.035, freqEnd:70, when:0.03 });
+        break;
+      case 'auction':
+        tone(600, 0.1, { type:'square', gain:0.03 });
+        tone(500, 0.12, { type:'square', gain:0.03, when:0.12 });
+        break;
+      case 'bankrupt':
+        tone(300, 0.4, { type:'sawtooth', gain:0.04, freqEnd:70 });
+        noiseBurst(0.2, 0.03, 0.1);
+        break;
+      case 'win':
+        tone(523.25, 0.16, { gain:0.05, when:0 });
+        tone(659.25, 0.16, { gain:0.05, when:0.14 });
+        tone(783.99, 0.16, { gain:0.05, when:0.28 });
+        tone(1046.5, 0.42, { gain:0.055, when:0.42 });
+        break;
+      case 'error':
+        tone(180, 0.14, { type:'square', gain:0.035 });
+        break;
+      case 'prompt':
+        tone(760, 0.08, { gain:0.03 });
+        tone(760, 0.1, { gain:0.03, when:0.11 });
+        break;
+      case 'turn':
+        tone(620, 0.05, { type:'triangle', gain:0.022 });
+        break;
+      case 'trade':
+        tone(700, 0.08, { gain:0.03 });
+        tone(900, 0.1, { gain:0.03, when:0.09 });
+        break;
+      case 'click':
+        tone(1000, 0.02, { type:'square', gain:0.015 });
+        break;
+    }
+  } catch {}
+}
+
+function updateSoundButton() {
+  const btn = document.getElementById('soundToggle');
+  if (!btn) return;
+  btn.textContent = soundEnabled ? '🔊' : '🔇';
+  btn.classList.toggle('muted', !soundEnabled);
+}
+
+/* ==================== БАННЕРЫ ==================== */
+const bannerQueue = [];
+let bannerShowing = false;
+
+function showBanner(text, kind = 'info') {
+  bannerQueue.push({ text, kind });
+  if (bannerShowing) return;
+  showNextBanner();
+}
+
+function showNextBanner() {
+  if (!bannerQueue.length) { bannerShowing = false; return; }
+  bannerShowing = true;
+  const { text, kind } = bannerQueue.shift();
+  const layer = document.getElementById('bannerLayer');
+  if (!layer) { bannerShowing = false; return; }
+  const el = document.createElement('div');
+  el.className = `banner banner-${kind}`;
+  el.textContent = text;
+  layer.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => { el.remove(); showNextBanner(); }, 240);
+  }, 2000);
+}
 
 /* ==================== ДВИЖОК ПРАВИЛ ==================== */
 function createInitialGame(players, variationJackpot) {
@@ -491,9 +727,10 @@ function createInitialGame(players, variationJackpot) {
       properties: [], jailCards: 0,
       bankrupt: false, isHost: !!p.isHost,
     })),
-    tiles: BOARD.map(() => ({ ownerId: null, mortgaged: false, houses: 0 })),
+    tiles: BOARD.map(() => ({ ownerId: null, mortgaged: false, mortgagedTurns: 0, houses: 0 })),
     currentPlayerIndex: 0,
     dice: null, doublesCount: 0, hasRolled: false,
+    rollSeq: 0,
     phaseStep: 'roll',
     pendingBuy: null, pendingCard: null, pendingDebt: null, pendingTrade: null, auction: null,
     jackpot: 0, turnNumber: 1,
@@ -501,6 +738,7 @@ function createInitialGame(players, variationJackpot) {
     chanceDeck: shuffle([...Array(16).keys()]),
     chestDeck: shuffle([...Array(16).keys()]),
     winnerId: null,
+    eventSeq: 0, events: [],
     log: [{ ts: Date.now(), text: '🎲 Игра началась! Первый ход за <b>' + esc(players[0].name) + '</b>.' }],
   };
 }
@@ -604,6 +842,7 @@ function sendToJail(G, p) {
   p.position = 10; p.inJail = true; p.jailTurns = 0;
   G.phaseStep = 'jail';
   addLog(G, `🚔 <b>${esc(p.name)}</b> отправляется в тюрьму.`);
+  setEvent(G, 'jail', { playerId: p.id });
   touchDeadline(G, 60);
 }
 
@@ -618,10 +857,17 @@ function nextPlayer(G) {
   G.dice = null; G.hasRolled = false; G.doublesCount = 0;
   G.pendingBuy = null; G.pendingCard = null; G.auction = null; G.pendingTrade = null;
   state.modal = null;
+
+  // Увеличиваем счётчик ходов в залоге для всех заложенных клеток
+  for (const ts of G.tiles) {
+    if (ts.mortgaged) ts.mortgagedTurns = (ts.mortgagedTurns || 0) + 1;
+  }
+
   const cp = curPlayer(G);
   G.phaseStep = cp.inJail ? 'jail' : 'roll';
   touchDeadline(G, 60);
   addLog(G, `<div class="log-turn">Ход #${G.turnNumber}: ${esc(cp.name)}</div>`);
+  setEvent(G, 'turn', { playerId: cp.id, turn: G.turnNumber });
 }
 
 function declareBankrupt(G, pid) {
@@ -644,6 +890,7 @@ function declareBankrupt(G, pid) {
     } else {
       ts.ownerId = null;
       ts.mortgaged = false;
+      ts.mortgagedTurns = 0;
     }
   }
   p.properties = [];
@@ -655,12 +902,14 @@ function declareBankrupt(G, pid) {
   G.pendingDebt = null;
   state.modal = null;
   addLog(G, `💥 <b>${esc(p.name)}</b> объявляет банкротство!`);
+  setEvent(G, 'bankrupt', { playerId: pid });
 
   const alive = G.players.filter(x => !x.bankrupt);
   if (alive.length <= 1) {
     G.phase = 'ended';
     G.winnerId = alive[0]?.id || null;
     addLog(G, `🏆 Победитель: <b>${esc(alive[0]?.name || '—')}</b>!`);
+    setEvent(G, 'win', { playerId: alive[0]?.id || null });
   } else if (curPlayer(G).bankrupt) {
     nextPlayer(G);
   } else {
@@ -685,6 +934,7 @@ function startAuction(G, tileId) {
   G.phaseStep = 'auction';
   touchDeadline(G, 30);
   addLog(G, `🔨 Аукцион: <b>${esc(BOARD[tileId].name)}</b> (старт $10).`);
+  setEvent(G, 'auctionStart', { tileId });
 }
 
 function finishAuction(G) {
@@ -698,9 +948,11 @@ function finishAuction(G) {
       G.tiles[a.tileId].ownerId = winner.id;
       winner.properties.push(a.tileId);
       addLog(G, `🔨 <b>${esc(winner.name)}</b> выигрывает «${esc(tile.name)}» за <b>$${a.highBid}</b>!`);
+      setEvent(G, 'auctionWin', { playerId: winner.id, tileId: a.tileId, amount: a.highBid });
     }
   } else {
     addLog(G, `Аукцион на «${esc(tile.name)}» завершён без продажи.`);
+    setEvent(G, 'auctionFail', { tileId: a.tileId });
   }
   G.auction = null;
   G.phaseStep = 'end';
@@ -722,6 +974,7 @@ function drawCard(G, p, deckType) {
   G.pendingCard = { playerId: p.id, deckType, text: card.text, effect: card };
   G.phaseStep = 'card';
   touchDeadline(G, 40);
+  setEvent(G, 'card', { playerId: p.id, deckType });
 }
 
 function applyCard(G, pid, card) {
@@ -731,8 +984,10 @@ function applyCard(G, pid, card) {
     if (card.amount > 0) {
       receive(G, pid, card.amount);
       addLog(G, `💵 <b>${esc(p.name)}</b> получает <b>$${card.amount}</b> по карте.`);
+      setEvent(G, 'cardMoney', { playerId: pid, amount: card.amount });
     } else {
       addLog(G, `💸 <b>${esc(p.name)}</b> платит <b>$${-card.amount}</b> по карте.`);
+      setEvent(G, 'cardMoney', { playerId: pid, amount: card.amount });
       payTo(G, pid, -card.amount, null);
     }
   } else if (card.type === 'move') {
@@ -740,6 +995,7 @@ function applyCard(G, pid, card) {
     if (target < p.position) {
       receive(G, pid, GO_SALARY);
       addLog(G, `🏁 <b>${esc(p.name)}</b> проходит СТАРТ (+$${GO_SALARY}).`);
+      setEvent(G, 'go', { playerId: pid, amount: GO_SALARY });
     }
     p.position = target;
     addLog(G, `➡️ <b>${esc(p.name)}</b> перемещается на «${esc(BOARD[target].name)}».`);
@@ -753,6 +1009,7 @@ function applyCard(G, pid, card) {
   } else if (card.type === 'jail-card') {
     p.jailCards++;
     addLog(G, `🎫 <b>${esc(p.name)}</b> получает карту выхода из тюрьмы.`);
+    setEvent(G, 'jailCard', { playerId: pid });
   } else if (card.type === 'repair') {
     let total = 0;
     for (const id of p.properties) {
@@ -761,6 +1018,7 @@ function applyCard(G, pid, card) {
     }
     if (total > 0) {
       addLog(G, `🔧 <b>${esc(p.name)}</b> платит за ремонт <b>$${total}</b>.`);
+      setEvent(G, 'cardMoney', { playerId: pid, amount: -total });
       payTo(G, pid, total, null);
     }
   } else if (card.type === 'pay-each') {
@@ -770,18 +1028,22 @@ function applyCard(G, pid, card) {
       p.money -= total;
       for (const o of others) o.money += card.amount;
       addLog(G, `👔 <b>${esc(p.name)}</b> заплатил по $${card.amount} каждому игроку.`);
+      setEvent(G, 'cardMoney', { playerId: pid, amount: -total });
     } else {
       addLog(G, `👔 <b>${esc(p.name)}</b> должен заплатить по $${card.amount} каждому (всего $${total}).`);
+      setEvent(G, 'cardMoney', { playerId: pid, amount: -total });
       payTo(G, pid, total, null);
     }
   } else if (card.type === 'collect-each') {
+    let got = 0;
     for (const other of G.players) {
       if (other.id !== pid && !other.bankrupt) {
         const take = Math.min(other.money, card.amount);
-        other.money -= take; p.money += take;
+        other.money -= take; p.money += take; got += take;
       }
     }
     addLog(G, `🎂 <b>${esc(p.name)}</b> собирает по $${card.amount} с каждого.`);
+    setEvent(G, 'cardMoney', { playerId: pid, amount: got });
   } else if (card.type === 'nearest') {
     let pos = p.position;
     for (let i = 1; i <= 40; i++) {
@@ -791,6 +1053,7 @@ function applyCard(G, pid, card) {
     if (pos < p.position) {
       receive(G, pid, GO_SALARY);
       addLog(G, `🏁 <b>${esc(p.name)}</b> проходит СТАРТ (+$${GO_SALARY}).`);
+      setEvent(G, 'go', { playerId: pid, amount: GO_SALARY });
     }
     p.position = pos;
     addLog(G, `➡️ <b>${esc(p.name)}</b> перемещается на «${esc(BOARD[pos].name)}».`);
@@ -802,6 +1065,7 @@ function applyCard(G, pid, card) {
         let rent = calcRent(G, pos, dSum, card.target === 'utility' ? card.mult : null);
         if (card.target === 'railroad') rent *= card.mult;
         addLog(G, `💸 <b>${esc(p.name)}</b> платит ренту <b>$${rent}</b> игроку ${esc(owner.name)}.`);
+        setEvent(G, 'rent', { fromId: pid, toId: owner.id, amount: rent, tileId: pos });
         payTo(G, pid, rent, owner.id);
       }
     } else if (!ts.ownerId) {
@@ -820,6 +1084,7 @@ function resolveLanding(G, p) {
   if (tile.type === 'go') {
     receive(G, p.id, GO_SALARY);
     addLog(G, `🏁 <b>${esc(p.name)}</b> на СТАРТЕ (+$${GO_SALARY}).`);
+    setEvent(G, 'go', { playerId: p.id, amount: GO_SALARY });
   } else if (['property','railroad','utility'].includes(tile.type)) {
     if (!ts.ownerId) {
       G.pendingBuy = { playerId: p.id, tileId: tile.id };
@@ -835,6 +1100,7 @@ function resolveLanding(G, p) {
           const rent = calcRent(G, tile.id, dSum);
           if (rent > 0) {
             addLog(G, `💸 <b>${esc(p.name)}</b> платит ренту <b>$${rent}</b> игроку ${esc(owner.name)}.`);
+            setEvent(G, 'rent', { fromId: p.id, toId: owner.id, amount: rent, tileId: tile.id });
             payTo(G, p.id, rent, owner.id);
           }
         }
@@ -842,12 +1108,14 @@ function resolveLanding(G, p) {
     }
   } else if (tile.type === 'income-tax' || tile.type === 'luxury-tax') {
     addLog(G, `💸 <b>${esc(p.name)}</b> платит налог <b>$${tile.tax}</b>.`);
+    setEvent(G, 'tax', { playerId: p.id, amount: tile.tax, tileId: tile.id });
     payTo(G, p.id, tile.tax, null);
   } else if (tile.type === 'go-to-jail') {
     sendToJail(G, p);
   } else if (tile.type === 'free-parking') {
     if (G.variationJackpot && G.jackpot > 0) {
       addLog(G, `🅿️ <b>${esc(p.name)}</b> забирает джекпот <b>$${G.jackpot}</b>!`);
+      setEvent(G, 'jackpot', { playerId: p.id, amount: G.jackpot });
       receive(G, p.id, G.jackpot);
       G.jackpot = 0;
     }
@@ -862,6 +1130,7 @@ function moveBy(G, p, steps) {
   if (target < old) {
     receive(G, p.id, GO_SALARY);
     addLog(G, `🏁 <b>${esc(p.name)}</b> проходит СТАРТ (+$${GO_SALARY}).`);
+    setEvent(G, 'go', { playerId: p.id, amount: GO_SALARY });
   }
   p.position = target;
   resolveLanding(G, p);
@@ -878,6 +1147,7 @@ function applyAction(G, pid, action) {
 
     const d1 = rollDie(), d2 = rollDie();
     G.dice = [d1, d2];
+    G.rollSeq = (G.rollSeq || 0) + 1;
     const dbl = d1 === d2;
     addLog(G, `🎲 <b>${esc(p.name)}</b> бросает ${d1} + ${d2} = <b>${d1+d2}</b>${dbl ? ' (дубль)' : ''}.`);
 
@@ -928,6 +1198,7 @@ function applyAction(G, pid, action) {
     p.inJail = false; p.jailTurns = 0; G.phaseStep = 'roll';
     touchDeadline(G, 60);
     addLog(G, `💵 <b>${esc(p.name)}</b> платит $50 и выходит из тюрьмы.`);
+    setEvent(G, 'jailPay', { playerId: p.id, amount: JAIL_FINE });
     return;
   }
 
@@ -936,6 +1207,7 @@ function applyAction(G, pid, action) {
     p.jailCards--; p.inJail = false; p.jailTurns = 0; G.phaseStep = 'roll';
     touchDeadline(G, 60);
     addLog(G, `🎫 <b>${esc(p.name)}</b> использует карту выхода из тюрьмы.`);
+    setEvent(G, 'jailCard', { playerId: p.id });
     return;
   }
 
@@ -949,6 +1221,7 @@ function applyAction(G, pid, action) {
     G.tiles[tid].ownerId = p.id;
     p.properties.push(tid);
     addLog(G, `🏠 <b>${esc(p.name)}</b> покупает «${esc(tile.name)}» за <b>$${tile.price}</b>.`);
+    setEvent(G, 'purchase', { playerId: p.id, tileId: tid, price: tile.price });
     G.pendingBuy = null;
     G.phaseStep = 'action';
     afterActionResolved(G, p);
@@ -1043,6 +1316,7 @@ function applyAction(G, pid, action) {
     p.money -= tile.houseCost; ts.houses++;
     touchDeadline(G, 120);
     addLog(G, `🏗 <b>${esc(p.name)}</b> строит ${ts.houses===5?'отель':'дом'} на «${esc(tile.name)}».`);
+    setEvent(G, 'build', { playerId: p.id, tileId: tid, houses: ts.houses });
     return;
   }
 
@@ -1057,6 +1331,7 @@ function applyAction(G, pid, action) {
     p.money += refund;
     touchDeadline(G, G.pendingDebt ? 180 : 120);
     addLog(G, `🧱 <b>${esc(p.name)}</b> продаёт дом на «${esc(tile.name)}» за $${refund}.`);
+    setEvent(G, 'sellHouse', { playerId: p.id, tileId: tid, refund });
     if (G.pendingDebt && G.pendingDebt.playerId === pid) resolveDebt(G);
     return;
   }
@@ -1068,9 +1343,10 @@ function applyAction(G, pid, action) {
       const gIds = BOARD.filter(t => t.group === tile.group).map(t => t.id);
       if (gIds.some(id => G.tiles[id].houses > 0)) return showError('Сначала продайте дома в группе');
     }
-    ts.mortgaged = true; p.money += tile.mortgage;
+    ts.mortgaged = true; ts.mortgagedTurns = 0; p.money += tile.mortgage;
     touchDeadline(G, G.pendingDebt ? 180 : 120);
-    addLog(G, `🏦 <b>${esc(p.name)}</b> закладывает «${esc(tile.name)}» за $${tile.mortgage}.`);
+    addLog(G, `🏦 <b>${esc(p.name)}</b> закладывает «${esc(tile.name)}» за $${tile.mortgage} (ходов в залоге: 0).`);
+    setEvent(G, 'mortgage', { playerId: p.id, tileId: tid, amount: tile.mortgage, turns: 0 });
     if (G.pendingDebt && G.pendingDebt.playerId === pid) resolveDebt(G);
     return;
   }
@@ -1081,9 +1357,11 @@ function applyAction(G, pid, action) {
     if (ts.ownerId !== pid || !ts.mortgaged) return;
     const cost = Math.ceil(tile.mortgage * 1.1);
     if (p.money < cost) return showError('Недостаточно денег');
-    p.money -= cost; ts.mortgaged = false;
+    const turns = ts.mortgagedTurns || 0;
+    p.money -= cost; ts.mortgaged = false; ts.mortgagedTurns = 0;
     touchDeadline(G, 120);
-    addLog(G, `🏦 <b>${esc(p.name)}</b> выкупает «${esc(tile.name)}» за $${cost}.`);
+    addLog(G, `🏦 <b>${esc(p.name)}</b> выкупает «${esc(tile.name)}» за $${cost} (был в залоге ${turns} ходов).`);
+    setEvent(G, 'unmortgage', { playerId: p.id, tileId: tid, cost, turns });
     return;
   }
 
@@ -1114,6 +1392,7 @@ function applyAction(G, pid, action) {
     };
     touchDeadline(G, 90);
     addLog(G, `🤝 <b>${esc(p.name)}</b> предлагает сделку <b>${esc(to.name)}</b>.`);
+    setEvent(G, 'tradeOffer', { fromId: pid, toId: to.id });
     return;
   }
 
@@ -1137,10 +1416,22 @@ function applyAction(G, pid, action) {
         from.properties.push(id);
       }
       addLog(G, `🤝 Сделка между <b>${esc(from.name)}</b> и <b>${esc(to.name)}</b> заключена!`);
+      setEvent(G, 'tradeResult', { accepted: true, fromId: t.fromId, toId: t.toId });
     } else {
       addLog(G, `❌ <b>${esc(to?.name || 'Игрок')}</b> отклонил сделку.`);
+      setEvent(G, 'tradeResult', { accepted: false, fromId: t.fromId, toId: t.toId });
     }
     G.pendingTrade = null;
+    return;
+  }
+
+  if (action.type === 'cancel-trade') {
+    if (G.pendingTrade && G.pendingTrade.fromId === pid) {
+      const t = G.pendingTrade;
+      G.pendingTrade = null;
+      addLog(G, `↩️ <b>${esc(p.name)}</b> отменил предложение.`);
+      setEvent(G, 'tradeResult', { accepted: false, fromId: t.fromId, toId: t.toId, cancelled: true });
+    }
     return;
   }
 }
@@ -1166,7 +1457,7 @@ function startAsHost(name, avatar) {
       money: START_MONEY, position: 0, inJail: false, jailTurns: 0,
       properties: [], jailCards: 0, bankrupt: false, isHost: true, connected: true, ready: true,
     }],
-    tiles: BOARD.map(() => ({ ownerId: null, mortgaged: false, houses: 0 })),
+    tiles: BOARD.map(() => ({ ownerId: null, mortgaged: false, mortgagedTurns: 0, houses: 0 })),
     log: [],
   };
 
@@ -1361,9 +1652,25 @@ function startHostTicker() {
   }, 1000);
 }
 
+function clearDiceAnim() {
+  if (state.diceAnimInterval) { clearInterval(state.diceAnimInterval); state.diceAnimInterval = null; }
+  if (state.diceAnimTimeout) { clearTimeout(state.diceAnimTimeout); state.diceAnimTimeout = null; }
+}
+
+function clearGameAnimations() {
+  clearDiceAnim();
+  if (state.tokenDelayTimer) { clearTimeout(state.tokenDelayTimer); state.tokenDelayTimer = null; }
+  for (const id in tokenAnimTimers) {
+    clearInterval(tokenAnimTimers[id]);
+    delete tokenAnimTimers[id];
+  }
+  state.diceAnimUntil = 0;
+}
+
 function resetToHome() {
   clearInterval(joinInterval);
   clearInterval(hostTicker);
+  clearGameAnimations();
   try { room?.leave(); } catch {}
   room = null; sendMsg = null; hostId = null;
   state.screen = 'home'; state.G = null; state.chat = [];
@@ -1405,9 +1712,11 @@ function render() {
     root.innerHTML = renderGameShell();
     buildBoardDOM();
     attachGameHandlers();
+    initGameTracking();
     updateGameUI();
   }
   renderModal();
+  updateSoundButton();
 }
 
 function renderHome() {
@@ -1553,7 +1862,7 @@ function renderGameShell() {
   </div>`;
 }
 
-/* ==================== ПОЛЕ (DOM) ==================== */
+/* ==================== ПОЛЕ И АНИМАЦИИ ==================== */
 let tileEls = [];
 let tokenPos = {};
 let tokenAnimTimers = {};
@@ -1563,8 +1872,10 @@ function buildBoardDOM() {
   const layer = document.getElementById('tokensLayer');
   board.querySelectorAll('.tile').forEach(e => e.remove());
   tileEls = []; tokenPos = {};
-  Object.values(tokenAnimTimers).forEach(clearInterval);
-  tokenAnimTimers = {};
+  for (const id in tokenAnimTimers) {
+    clearInterval(tokenAnimTimers[id]);
+    delete tokenAnimTimers[id];
+  }
 
   for (const tile of BOARD) {
     const pos = tileGridPos(tile.id);
@@ -1603,10 +1914,28 @@ function tileInnerHTML(tile) {
   return esc(tile.name);
 }
 
-/* ==================== ОБНОВЛЕНИЕ UI ==================== */
+function initGameTracking() {
+  lastSeenEventSeq = state.G?.eventSeq || 0;
+  lastDiceSig = getDiceSig(state.G);
+  lastTurnNumber = state.G?.turnNumber || 0;
+  state.diceAnimUntil = 0;
+  clearDiceAnim();
+  if (state.tokenDelayTimer) { clearTimeout(state.tokenDelayTimer); state.tokenDelayTimer = null; }
+}
+
 function updateGameUI() {
   const G = state.G;
   if (!G || state.screen !== 'game') return;
+
+  processEvents(G);
+
+  const diceSig = getDiceSig(G);
+  if (diceSig && diceSig !== lastDiceSig) {
+    lastDiceSig = diceSig;
+    startDiceAnimation(G.dice[0], G.dice[1]);
+  } else if (!diceSig) {
+    lastDiceSig = '';
+  }
 
   for (const tile of BOARD) {
     const el = tileEls[tile.id];
@@ -1627,6 +1956,17 @@ function updateGameUI() {
       }
       badge.textContent = ts.houses === 5 ? '🏨' : '🏠'.repeat(ts.houses);
     } else if (badge) badge.remove();
+
+    let av = el.querySelector('.owner-av');
+    if (owner) {
+      if (!av) {
+        av = document.createElement('div');
+        av.className = 'owner-av';
+        el.appendChild(av);
+      }
+      av.textContent = owner.avatar;
+      av.style.borderColor = owner.color;
+    } else if (av) av.remove();
   }
 
   updateTokens(G);
@@ -1635,6 +1975,172 @@ function updateGameUI() {
   updateChatBox();
   renderModal();
   updateTimerDisplay();
+}
+
+function processEvents(G) {
+  if (!G.events) return;
+  for (const e of G.events) {
+    if (e.seq <= lastSeenEventSeq) continue;
+    lastSeenEventSeq = e.seq;
+    handleEvent(e, G);
+  }
+}
+
+function handleEvent(e, G) {
+  const pl = e.playerId ? getPlayer(G, e.playerId) : null;
+  const tile = e.tileId !== undefined ? BOARD[e.tileId] : null;
+  const from = e.fromId ? getPlayer(G, e.fromId) : null;
+  const to = e.toId ? getPlayer(G, e.toId) : null;
+  const me = state.myId;
+
+  switch (e.type) {
+    case 'purchase':
+      playSound('buy');
+      showBanner(`🎉 ${pl?.name || 'Игрок'} купил «${tile?.name || ''}» за $${e.price}`, 'buy');
+      break;
+    case 'rent':
+      playSound('coins');
+      if (e.fromId === me) showBanner(`💸 Вы заплатили ренту $${e.amount} игроку ${to?.name || ''}`, 'warn');
+      else if (e.toId === me) showBanner(`💰 Вы получили ренту $${e.amount} от ${from?.name || ''}`, 'gold');
+      break;
+    case 'tax':
+      playSound('tax');
+      if (e.playerId === me) showBanner(`💸 Вы заплатили налог $${e.amount}`, 'warn');
+      break;
+    case 'go':
+      playSound('coins');
+      if (e.playerId === me) showBanner(`🏁 Вы получили $${e.amount} за прохождение СТАРТ`, 'gold');
+      break;
+    case 'build':
+      playSound('build');
+      showBanner(`🏗 ${pl?.name || 'Игрок'} построил ${e.houses===5?'отель':'дом'} на «${tile?.name || ''}»`, 'info');
+      break;
+    case 'sellHouse':
+      playSound('sellHouse');
+      showBanner(`🧱 ${pl?.name || 'Игрок'} продал дом на «${tile?.name || ''}» за $${e.refund}`, 'info');
+      break;
+    case 'mortgage':
+      playSound('mortgage');
+      showBanner(`🏦 ${pl?.name || 'Игрок'} заложил «${tile?.name || ''}» за $${e.amount} (ходов в залоге: 0)`, 'info');
+      break;
+    case 'unmortgage':
+      playSound('unmortgage');
+      showBanner(`🏦 ${pl?.name || 'Игрок'} выкупил «${tile?.name || ''}» за $${e.cost} (в залоге ${e.turns} ходов)`, 'info');
+      break;
+    case 'jail':
+      playSound('jail');
+      showBanner(`🚔 ${pl?.name || 'Игрок'} отправлен в тюрьму`, 'warn');
+      break;
+    case 'jailPay':
+      playSound('coins');
+      if (e.playerId === me) showBanner(`💵 Вы заплатили $${e.amount} и вышли из тюрьмы`, 'gold');
+      break;
+    case 'jailCard':
+      playSound('card');
+      if (e.playerId === me) showBanner(`🎫 Вы использовали карту выхода из тюрьмы`, 'gold');
+      break;
+    case 'card':
+      playSound('card');
+      break;
+    case 'cardMoney':
+      if (e.amount > 0) {
+        playSound('coins');
+        if (e.playerId === me) showBanner(`💵 Вы получили $${e.amount} по карте`, 'gold');
+      } else {
+        playSound('tax');
+        if (e.playerId === me) showBanner(`💸 Вы заплатили $${-e.amount} по карте`, 'warn');
+      }
+      break;
+    case 'auctionStart':
+      playSound('auction');
+      showBanner(`🔨 Аукцион: «${tile?.name || ''}» (старт $10)`, 'gold');
+      break;
+    case 'auctionWin':
+      playSound('buy');
+      showBanner(`🔨 ${pl?.name || 'Игрок'} выиграл «${tile?.name || ''}» за $${e.amount}`, 'buy');
+      break;
+    case 'auctionFail':
+      playSound('sellHouse');
+      showBanner(`Аукцион на «${tile?.name || ''}» завершён без продажи`, 'info');
+      break;
+    case 'bankrupt':
+      playSound('bankrupt');
+      showBanner(`💥 ${pl?.name || 'Игрок'} обанкротился`, 'warn');
+      break;
+    case 'win':
+      playSound('win');
+      showBanner(`🏆 Победитель: ${pl?.name || '—'}`, 'gold');
+      break;
+    case 'turn':
+      playSound('turn');
+      break;
+    case 'tradeOffer':
+      playSound('trade');
+      showBanner(`🤝 ${from?.name || 'Игрок'} предлагает сделку ${to?.name || ''}`, 'info');
+      break;
+    case 'tradeResult':
+      if (e.cancelled) {
+        playSound('click');
+        showBanner(`↩️ ${from?.name || 'Игрок'} отменил предложение`, 'info');
+      } else if (e.accepted) {
+        playSound('coins');
+        showBanner(`🤝 Сделка между ${from?.name || ''} и ${to?.name || ''} заключена!`, 'buy');
+      } else {
+        playSound('error');
+        showBanner(`❌ ${to?.name || 'Игрок'} отклонил сделку`, 'warn');
+      }
+      break;
+    case 'jackpot':
+      playSound('coins');
+      showBanner(`🅿️ ${pl?.name || 'Игрок'} забрал джекпот $${e.amount}!`, 'gold');
+      break;
+  }
+}
+
+function startDiceAnimation(d1, d2) {
+  clearDiceAnim();
+  state.diceAnimUntil = Date.now() + 520;
+  playSound('dice');
+
+  const el1 = document.getElementById('die1');
+  const el2 = document.getElementById('die2');
+  if (!el1 || !el2) {
+    state.diceAnimUntil = 0;
+    return;
+  }
+  el1.classList.add('rolling');
+  el2.classList.add('rolling');
+
+  state.diceAnimInterval = setInterval(() => {
+    el1.textContent = 1 + Math.floor(Math.random() * 6);
+    el2.textContent = 1 + Math.floor(Math.random() * 6);
+  }, 55);
+
+  state.diceAnimTimeout = setTimeout(() => {
+    clearDiceAnim();
+    el1.textContent = d1;
+    el2.textContent = d2;
+    el1.classList.remove('rolling');
+    el2.classList.remove('rolling');
+    state.diceAnimUntil = 0;
+    if (state.tokenDelayTimer) { clearTimeout(state.tokenDelayTimer); state.tokenDelayTimer = null; }
+    if (state.G && state.screen === 'game') {
+      updateTokens(state.G);
+      updateCenter(state.G);
+      renderModal();
+    }
+  }, 500);
+}
+
+function isModalBlockedByAnimation() {
+  if (Date.now() < state.diceAnimUntil) return true;
+  const G = state.G;
+  if (!G) return false;
+  const me = getPlayer(G, state.myId);
+  if (!me) return false;
+  if (tokenAnimTimers[state.myId]) return true;
+  if (tokenPos[state.myId] !== undefined && tokenPos[state.myId] !== me.position) return true;
+  return false;
 }
 
 function updateLeftPlayers(G) {
@@ -1678,10 +2184,12 @@ function updateCenter(G) {
     jackpotTag.style.display = 'none';
   }
 
-  if (G.dice) {
-    d1.textContent = G.dice[0]; d2.textContent = G.dice[1];
-  } else {
-    d1.textContent = '?'; d2.textContent = '?';
+  if (Date.now() >= state.diceAnimUntil) {
+    if (G.dice) {
+      d1.textContent = G.dice[0]; d2.textContent = G.dice[1];
+    } else {
+      d1.textContent = '?'; d2.textContent = '?';
+    }
   }
 
   const cp = curPlayer(G);
@@ -1721,14 +2229,6 @@ function updateCenter(G) {
   btns.querySelectorAll('[data-act]').forEach(b => {
     b.onclick = () => {
       const act = b.dataset.act;
-      if (act === 'roll') {
-        document.getElementById('die1')?.classList.add('rolling');
-        document.getElementById('die2')?.classList.add('rolling');
-        setTimeout(() => {
-          document.getElementById('die1')?.classList.remove('rolling');
-          document.getElementById('die2')?.classList.remove('rolling');
-        }, 350);
-      }
       dispatchAction({ type: act });
     };
   });
@@ -1747,35 +2247,66 @@ function updateTimerDisplay() {
 }
 setInterval(updateTimerDisplay, 300);
 
-/* ==================== ТОКЕНЫ ==================== */
 function updateTokens(G) {
   const layer = document.getElementById('tokensLayer');
   if (!layer) return;
+
+  if (Date.now() < state.diceAnimUntil) {
+    if (!state.tokenDelayTimer) {
+      state.tokenDelayTimer = setTimeout(() => {
+        state.tokenDelayTimer = null;
+        if (state.G && state.screen === 'game') updateTokens(state.G);
+      }, Math.max(20, state.diceAnimUntil - Date.now() + 10));
+    }
+    paintTokens(G, layer);
+    return;
+  }
 
   for (const p of G.players) {
     if (p.bankrupt) continue;
     if (tokenPos[p.id] === undefined) {
       tokenPos[p.id] = p.position;
     } else if (tokenPos[p.id] !== p.position && !tokenAnimTimers[p.id]) {
-      const start = tokenPos[p.id], target = p.position;
-      let steps = (target - start + 40) % 40;
-      if (steps > 12 || p.inJail) {
-        tokenPos[p.id] = target;
-      } else {
-        let cur = start;
-        tokenAnimTimers[p.id] = setInterval(() => {
-          cur = (cur + 1) % 40;
-          tokenPos[p.id] = cur;
-          paintTokens(G, layer);
-          if (cur === target) {
-            clearInterval(tokenAnimTimers[p.id]);
-            delete tokenAnimTimers[p.id];
-          }
-        }, 120);
-      }
+      animateToken(G, p, layer, tokenPos[p.id], p.position);
     }
   }
   paintTokens(G, layer);
+}
+
+function animateToken(G, p, layer, start, target) {
+  const steps = (target - start + 40) % 40;
+  if (steps === 0) {
+    tokenPos[p.id] = target;
+    paintTokens(G, layer);
+    return;
+  }
+  const fast = steps > 12;
+  const frames = fast ? 10 : steps;
+  const interval = fast ? 45 : 120;
+  let frame = 0;
+  tokenPos[p.id] = start;
+
+  tokenAnimTimers[p.id] = setInterval(() => {
+    frame++;
+    if (frame >= frames) {
+      tokenPos[p.id] = target;
+      paintTokens(G, layer);
+      clearInterval(tokenAnimTimers[p.id]);
+      delete tokenAnimTimers[p.id];
+      playSound('land');
+      if (state.G === G && state.screen === 'game') {
+        updateCenter(G);
+        renderModal();
+      }
+      return;
+    }
+    const pos = fast
+      ? (start + Math.round(steps * (frame / frames))) % 40
+      : (start + frame) % 40;
+    tokenPos[p.id] = pos;
+    paintTokens(G, layer);
+    playSound('move');
+  }, interval);
 }
 
 function paintTokens(G, layer) {
@@ -1824,7 +2355,7 @@ function appendChatMsg(m) {
   box.scrollTop = box.scrollHeight;
 }
 
-/* ==================== МОДАЛКИ И КАРТОЧКА КЛЕТКИ ==================== */
+/* ==================== МОДАЛКИ ==================== */
 function openTileCard(tileId) {
   state.modal = { type: 'tile', tileId };
   renderModal();
@@ -1834,6 +2365,7 @@ function renderTileCardHTML(tileId) {
   const t = BOARD[tileId];
   const G = state.G;
   const ts = G?.tiles[tileId];
+  const my = G ? getPlayer(G, state.myId) : null;
   const owner = ts?.ownerId ? getPlayer(G, ts.ownerId) : null;
   const swatch = t.group ? GROUP_COLORS[t.group] : '#e2e8f0';
 
@@ -1876,13 +2408,68 @@ function renderTileCardHTML(tileId) {
     if (t.tax) body += `<p>Сумма налога: <b>$${t.tax}</b></p>`;
   }
 
-  if (ts && ts.ownerId !== undefined) {
-    body += `<p style="margin-top:10px">Владелец: <b>${owner ? esc(owner.name) : 'Банк'}</b>
-      ${ts.mortgaged ? ' · <span style="color:var(--red)">В залоге</span>' : ''}
-      ${ts.houses ? ` · ${ts.houses===5?'🏨 Отель':'🏠'.repeat(ts.houses)}` : ''}</p>`;
+  if (ts) {
+    body += `<p class="owner-line">Владелец: ${
+      owner
+        ? `<span class="owner-dot" style="background:${owner.color}"></span><b>${esc(owner.name)}</b> ${owner.avatar}`
+        : '<span class="muted">Банк (свободно)</span>'
+    }</p>`;
+
+    if (ts.mortgaged) {
+      const turns = ts.mortgagedTurns || 0;
+      const cost = Math.ceil(t.mortgage * 1.1);
+      body += `<div class="mortgaged-info">🏦 В залоге: <b>${turns} ходов</b>. Выкуп: <b>$${cost}</b>.</div>`;
+    }
+
+    if (owner) {
+      body += `${ts.houses ? `<p>Дома/отели: <b>${ts.houses === 5 ? '🏨 Отель' : '🏠'.repeat(ts.houses)}</b></p>` : ''}`;
+    }
+
+    const isMine = owner && my && owner.id === my.id && !my.bankrupt && G.phase !== 'ended';
+    if (isMine) {
+      const gIds = t.group ? BOARD.filter(x => x.group === t.group).map(x => x.id) : [];
+      const groupHasMortgaged = gIds.some(gid => G.tiles[gid].mortgaged);
+      const minH = gIds.length ? Math.min(...gIds.map(gid => G.tiles[gid].houses)) : 0;
+      const maxH = gIds.length ? Math.max(...gIds.map(gid => G.tiles[gid].houses)) : 0;
+      const full = t.group ? ownsFullGroup(G, my.id, t.group) : false;
+
+      const canBuild = t.type === 'property' && full && !ts.mortgaged && ts.houses < 5 &&
+        !groupHasMortgaged && ts.houses <= minH && !G.pendingDebt && my.money >= t.houseCost;
+      let buildTitle = '';
+      if (!full) buildTitle = 'Нужны все участки группы';
+      else if (ts.mortgaged) buildTitle = 'Участок в залоге';
+      else if (groupHasMortgaged) buildTitle = 'В группе есть заложенные участки';
+      else if (ts.houses >= 5) buildTitle = 'Уже отель';
+      else if (ts.houses > minH) buildTitle = 'Стройте равномерно';
+      else if (G.pendingDebt) buildTitle = 'Сначала погасите долг';
+      else if (my.money < t.houseCost) buildTitle = 'Недостаточно денег';
+
+      const canSell = t.type === 'property' && ts.houses > 0 && ts.houses >= maxH;
+      const sellTitle = canSell ? '' : 'Продавайте равномерно';
+
+      const canMortgage = !ts.mortgaged && (t.type !== 'property' || !gIds.some(gid => G.tiles[gid].houses > 0));
+      const mortgageTitle = canMortgage ? '' : 'Сначала продайте дома в группе';
+
+      const unmortgageCost = Math.ceil(t.mortgage * 1.1);
+      const canUnmortgage = ts.mortgaged && my.money >= unmortgageCost && !G.pendingDebt;
+      let unmortgageTitle = '';
+      if (!ts.mortgaged) unmortgageTitle = '';
+      else if (G.pendingDebt) unmortgageTitle = 'Сначала погасите долг';
+      else if (my.money < unmortgageCost) unmortgageTitle = 'Недостаточно денег';
+
+      body += `<div class="tile-actions">
+        ${t.type === 'property' ? `
+          <button class="primary sm" data-build="${t.id}" ${canBuild?'':'disabled'} title="${esc(buildTitle)}">+ ${ts.houses===4?'Отель':'Дом'} ($${t.houseCost})</button>
+          <button class="ghost sm" data-sellhouse="${t.id}" ${canSell?'':'disabled'} title="${esc(sellTitle)}">- Дом (+$${Math.floor(t.houseCost/2)})</button>
+        ` : ''}
+        ${!ts.mortgaged ? `<button class="ghost sm" data-mortgage="${t.id}" ${canMortgage?'':'disabled'} title="${esc(mortgageTitle)}">Заложить ($${t.mortgage})</button>` : ''}
+        ${ts.mortgaged ? `<button class="ghost sm" data-unmortgage="${t.id}" ${canUnmortgage?'':'disabled'} title="${esc(unmortgageTitle)}">Выкупить ($${unmortgageCost})</button>` : ''}
+      </div>`;
+    }
   }
 
-  return `<div class="modal-backdrop" data-close-tile="1"><div class="modal">
+  return `<div class="modal-backdrop" data-closable="1"><div class="modal">
+    <button class="modal-x" id="mCloseX">✕</button>
     <div class="tile-card-head">
       <div class="tile-card-swatch" style="background:${swatch}"></div>
       <div>
@@ -1901,67 +2488,36 @@ function renderModal() {
   if (!G || state.screen !== 'game') return;
 
   let m = null;
+  const blocked = isModalBlockedByAnimation();
+  const my = getPlayer(G, state.myId);
 
-  if (state.modal && state.modal.type === 'tile') {
-    m = renderTileCardHTML(state.modal.tileId);
-  } else if (state.modal === 'manage' && !G.pendingCard && !G.auction && G.phase !== 'ended') {
-    const p = getPlayer(G, state.myId);
-    m = `<div class="modal-backdrop" data-manage="1"><div class="modal">
+  if (state.modal === 'manage' && !G.pendingCard && !G.auction && G.phase !== 'ended') {
+    const p = my;
+    m = `<div class="modal-backdrop" data-closable="1"><div class="modal">
+      <button class="modal-x" id="mCloseX">✕</button>
       <h2>🏠 Имущество: ${esc(p.name)} ($${p.money})</h2>
       ${G.pendingDebt ? `<p style="color:var(--red)"><b>Долг: $${G.pendingDebt.amount}.</b> Продайте дома или заложите участки, чтобы погасить.</p>` : ''}
       <div>
         ${p.properties.length === 0 ? '<p class="muted">У вас пока нет собственности.</p>' : p.properties.map(id => {
           const t = BOARD[id], ts = G.tiles[id];
           const gIds = t.group ? BOARD.filter(x => x.group === t.group).map(x => x.id) : [];
-          const canBuild = t.type === 'property' && ownsFullGroup(G, p.id, t.group) && !ts.mortgaged && ts.houses < 5 && !gIds.some(gid => G.tiles[gid].mortgaged);
+          const canBuild = t.type === 'property' && ownsFullGroup(G, p.id, t.group) && !ts.mortgaged && ts.houses < 5 && !gIds.some(gid => G.tiles[gid].mortgaged) && !G.pendingDebt && p.money >= t.houseCost;
           const canSell = t.type === 'property' && ts.houses > 0;
+          const canMortgage = !ts.mortgaged && (t.type !== 'property' || !gIds.some(gid => G.tiles[gid].houses > 0));
+          const unmortgageCost = Math.ceil(t.mortgage * 1.1);
+          const canUnmortgage = ts.mortgaged && p.money >= unmortgageCost && !G.pendingDebt;
           const col = t.group ? GROUP_COLORS[t.group] : '#666';
           return `<div class="prop-row">
             <span class="gbar" style="background:${col}"></span>
-            <span class="pname">${esc(t.name)} ${ts.mortgaged?'<span style="color:var(--red)">(залог)</span>':''} ${ts.houses===5?'🏨':ts.houses>0?'🏠'.repeat(ts.houses):''}</span>
+            <span class="pname">${esc(t.name)} ${ts.mortgaged?`<span style="color:var(--red)">(залог ${ts.mortgagedTurns||0} х.)</span>`:''} ${ts.houses===5?'🏨':ts.houses>0?'🏠'.repeat(ts.houses):''}</span>
             ${canBuild ? `<button class="ghost sm" data-build="${id}">+Дом $${t.houseCost}</button>` : ''}
             ${canSell ? `<button class="ghost sm" data-sellhouse="${id}">-Дом</button>` : ''}
-            ${!ts.mortgaged && ts.houses===0 ? `<button class="ghost sm" data-mortgage="${id}">Залог $${t.mortgage}</button>` : ''}
-            ${ts.mortgaged ? `<button class="ghost sm" data-unmortgage="${id}">Выкуп $${Math.ceil(t.mortgage*1.1)}</button>` : ''}
+            ${canMortgage ? `<button class="ghost sm" data-mortgage="${id}">Залог $${t.mortgage}</button>` : ''}
+            ${canUnmortgage ? `<button class="ghost sm" data-unmortgage="${id}">Выкуп $${unmortgageCost}</button>` : ''}
           </div>`;
         }).join('')}
       </div>
       <div class="modal-actions"><button class="ghost" id="mClose">Закрыть</button></div>
-    </div></div>`;
-  } else if (state.modal === 'trade' && !G.pendingDebt && !G.pendingCard && !G.auction && !G.pendingTrade && G.phase !== 'ended') {
-    const p = getPlayer(G, state.myId);
-    const others = G.players.filter(x => x.id !== p.id && !x.bankrupt);
-    if (!state.tradeTargetId && others[0]) state.tradeTargetId = others[0].id;
-    const target = others.find(x => x.id === state.tradeTargetId) || others[0];
-    const myProps = p.properties.filter(id => G.tiles[id].houses === 0);
-    const theirProps = target ? target.properties.filter(id => G.tiles[id].houses === 0) : [];
-    m = `<div class="modal-backdrop" data-trade="1"><div class="modal">
-      <h2>🤝 Торговля</h2>
-      ${others.length === 0 ? '<p>Нет других активных игроков.</p>' : `
-        <div class="field">
-          <label>С кем торговать</label>
-          <select id="tradeTargetSel">
-            ${others.map(o => `<option value="${o.id}" ${o.id===target.id?'selected':''}>${o.avatar} ${esc(o.name)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="trade-grid">
-          <fieldset>
-            <legend>Вы отдаёте (${esc(p.name)})</legend>
-            ${myProps.map(id => `<label><input type="checkbox" data-offer="${id}" ${state.tradeOffer.props.includes(id)?'checked':''} style="width:auto"> ${esc(BOARD[id].name)}</label>`).join('') || '<span class="muted">Нет участков без домов</span>'}
-            <div style="margin-top:8px"><label>Деньги: <input type="number" id="tradeOfferMoney" value="${state.tradeOffer.money}" min="0" max="${p.money}" style="width:80px;padding:4px"></label></div>
-            ${p.jailCards > 0 ? `<div><label>Карты выхода: <input type="number" id="tradeOfferJail" value="${state.tradeOffer.jailCards}" min="0" max="${p.jailCards}" style="width:60px;padding:4px"></label></div>` : ''}
-          </fieldset>
-          <fieldset>
-            <legend>Вы просите (${esc(target?.name || '')})</legend>
-            ${theirProps.map(id => `<label><input type="checkbox" data-request="${id}" ${state.tradeRequest.props.includes(id)?'checked':''} style="width:auto"> ${esc(BOARD[id].name)}</label>`).join('') || '<span class="muted">Нет участков без домов</span>'}
-            <div style="margin-top:8px"><label>Деньги: <input type="number" id="tradeRequestMoney" value="${state.tradeRequest.money}" min="0" max="${target?.money || 0}" style="width:80px;padding:4px"></label></div>
-            ${(target?.jailCards || 0) > 0 ? `<div><label>Карты выхода: <input type="number" id="tradeRequestJail" value="${state.tradeRequest.jailCards}" min="0" max="${target.jailCards}" style="width:60px;padding:4px"></label></div>` : ''}
-          </fieldset>
-        </div>
-        <div class="modal-actions">
-          <button class="primary" id="mSendTrade">Отправить предложение</button>
-          <button class="ghost" id="mClose">Закрыть</button>
-        </div>`}
     </div></div>`;
   } else if (G.phase === 'ended') {
     const w = G.winnerId ? getPlayer(G, G.winnerId) : null;
@@ -1970,8 +2526,8 @@ function renderModal() {
       <p style="font-size:18px">Победитель: <b>${w ? esc(w.name) : 'Ничья'}</b></p>
       <div class="modal-actions"><button class="primary" id="mLeaveBtn">Выйти</button></div>
     </div></div>`;
-  } else if (G.pendingDebt && G.pendingDebt.playerId === state.myId) {
-    const d = G.pendingDebt, p = getPlayer(G, state.myId);
+  } else if (!blocked && G.pendingDebt && G.pendingDebt.playerId === state.myId) {
+    const d = G.pendingDebt, p = my;
     m = `<div class="modal-backdrop"><div class="modal">
       <h2>⚠️ Недостаточно денег</h2>
       <p>Нужно заплатить <b>$${d.amount}</b>${d.creditorId ? ' игроку ' + esc(getPlayer(G, d.creditorId)?.name || '') : ' банку'}. У вас <b>$${p.money}</b>.</p>
@@ -1981,15 +2537,15 @@ function renderModal() {
         <button class="ghost danger" id="mBankruptBtn">Объявить банкротом</button>
       </div>
     </div></div>`;
-  } else if (G.pendingCard && G.pendingCard.playerId === state.myId) {
+  } else if (!blocked && G.pendingCard && G.pendingCard.playerId === state.myId) {
     const pc = G.pendingCard;
     m = `<div class="modal-backdrop"><div class="modal" style="text-align:center">
       <h2>${pc.deckType==='chance' ? '❓ Шанс' : '🎁 Общественная казна'}</h2>
       <p style="font-size:16px;line-height:1.5">${esc(pc.text)}</p>
       <div class="modal-actions"><button class="primary" id="mCardAck">Понятно</button></div>
     </div></div>`;
-  } else if (G.phaseStep === 'buy-decision' && G.pendingBuy && G.pendingBuy.playerId === state.myId) {
-    const tile = BOARD[G.pendingBuy.tileId], p = getPlayer(G, state.myId);
+  } else if (!blocked && G.phaseStep === 'buy-decision' && G.pendingBuy && G.pendingBuy.playerId === state.myId) {
+    const tile = BOARD[G.pendingBuy.tileId], p = my;
     m = `<div class="modal-backdrop"><div class="modal">
       <h2>Купить «${esc(tile.name)}»?</h2>
       <p>Цена: <b>$${tile.price}</b>. Ваши деньги: <b>$${p.money}</b>.</p>
@@ -1999,7 +2555,7 @@ function renderModal() {
         <button class="ghost" id="mDeclineBtn">Отказаться (аукцион)</button>
       </div>
     </div></div>`;
-  } else if (G.auction) {
+  } else if (!blocked && G.auction) {
     const a = G.auction;
     const tile = BOARD[a.tileId];
     const curId = a.bidders[a.currentIdx];
@@ -2021,10 +2577,11 @@ function renderModal() {
           ${a.highBidderId !== curId ? `<button class="ghost" id="mPassBtn">Пас</button>` : ''}
         </div>` : `<p class="muted">Ожидание ставки…</p>`}
     </div></div>`;
-  } else if (G.pendingTrade && G.pendingTrade.toId === state.myId) {
+  } else if (!blocked && G.pendingTrade && G.pendingTrade.toId === state.myId) {
     const t = G.pendingTrade, from = getPlayer(G, t.fromId);
     const listProps = ids => ids.length ? ids.map(id => `<li>${esc(BOARD[id].name)}</li>`).join('') : '';
     m = `<div class="modal-backdrop"><div class="modal">
+      <button class="modal-x" id="mTradeCloseX">✕</button>
       <h2>🤝 Предложение от ${esc(from?.name || '')}</h2>
       <p><b>Вам предлагают:</b></p>
       <ul>${listProps(t.offerProps)}${t.offerMoney > 0 ? `<li>$${t.offerMoney}</li>` : ''}${t.offerJail > 0 ? `<li>🎫 Карт выхода: ${t.offerJail}</li>` : ''}${(!t.offerProps.length && !t.offerMoney && !t.offerJail) ? '<li>—</li>' : ''}</ul>
@@ -2035,6 +2592,60 @@ function renderModal() {
         <button class="ghost" id="mTradeReject">Отклонить</button>
       </div>
     </div></div>`;
+  } else if (state.modal && state.modal.type === 'tile') {
+    m = renderTileCardHTML(state.modal.tileId);
+  } else if (state.modal === 'trade' && !G.pendingDebt && !G.pendingCard && !G.auction && G.phase !== 'ended' &&
+             (!G.pendingTrade || G.pendingTrade.fromId === state.myId)) {
+    const p = my;
+    if (G.pendingTrade && G.pendingTrade.fromId === state.myId) {
+      const t = G.pendingTrade;
+      const to = getPlayer(G, t.toId);
+      m = `<div class="modal-backdrop" data-closable="1"><div class="modal">
+        <button class="modal-x" id="mCloseX">✕</button>
+        <h2>🤝 Ожидание ответа</h2>
+        <p>Вы предложили сделку игроку <b>${esc(to?.name || '')}</b>.</p>
+        <p class="muted">Ожидаем ответа…</p>
+        <div class="modal-actions">
+          <button class="ghost danger" id="mCancelTrade">Отменить предложение</button>
+          <button class="ghost" id="mClose">Закрыть</button>
+        </div>
+      </div></div>`;
+    } else {
+      const others = G.players.filter(x => x.id !== p.id && !x.bankrupt);
+      if (!state.tradeTargetId && others[0]) state.tradeTargetId = others[0].id;
+      const target = others.find(x => x.id === state.tradeTargetId) || others[0];
+      const myProps = p.properties.filter(id => G.tiles[id].houses === 0);
+      const theirProps = target ? target.properties.filter(id => G.tiles[id].houses === 0) : [];
+      m = `<div class="modal-backdrop" data-closable="1"><div class="modal">
+        <button class="modal-x" id="mCloseX">✕</button>
+        <h2>🤝 Торговля</h2>
+        ${others.length === 0 ? '<p>Нет других активных игроков.</p>' : `
+          <div class="field">
+            <label>С кем торговать</label>
+            <select id="tradeTargetSel">
+              ${others.map(o => `<option value="${o.id}" ${o.id===target.id?'selected':''}>${o.avatar} ${esc(o.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="trade-grid">
+            <fieldset>
+              <legend>Вы отдаёте (${esc(p.name)})</legend>
+              ${myProps.map(id => `<label><input type="checkbox" data-offer="${id}" ${state.tradeOffer.props.includes(id)?'checked':''} style="width:auto"> ${esc(BOARD[id].name)}</label>`).join('') || '<span class="muted">Нет участков без домов</span>'}
+              <div style="margin-top:8px"><label>Деньги: <input type="number" id="tradeOfferMoney" value="${state.tradeOffer.money}" min="0" max="${p.money}" style="width:80px;padding:4px"></label></div>
+              ${p.jailCards > 0 ? `<div><label>Карты выхода: <input type="number" id="tradeOfferJail" value="${state.tradeOffer.jailCards}" min="0" max="${p.jailCards}" style="width:60px;padding:4px"></label></div>` : ''}
+            </fieldset>
+            <fieldset>
+              <legend>Вы просите (${esc(target?.name || '')})</legend>
+              ${theirProps.map(id => `<label><input type="checkbox" data-request="${id}" ${state.tradeRequest.props.includes(id)?'checked':''} style="width:auto"> ${esc(BOARD[id].name)}</label>`).join('') || '<span class="muted">Нет участков без домов</span>'}
+              <div style="margin-top:8px"><label>Деньги: <input type="number" id="tradeRequestMoney" value="${state.tradeRequest.money}" min="0" max="${target?.money || 0}" style="width:80px;padding:4px"></label></div>
+              ${(target?.jailCards || 0) > 0 ? `<div><label>Карты выхода: <input type="number" id="tradeRequestJail" value="${state.tradeRequest.jailCards}" min="0" max="${target.jailCards}" style="width:60px;padding:4px"></label></div>` : ''}
+            </fieldset>
+          </div>
+          <div class="modal-actions">
+            <button class="primary" id="mSendTrade">Отправить предложение</button>
+            <button class="ghost" id="mClose">Закрыть</button>
+          </div>`}
+      </div></div>`;
+    }
   }
 
   if (m) {
@@ -2048,14 +2659,19 @@ function renderModal() {
 
 function bindModalHandlers(node) {
   const q = sel => node.querySelector(sel);
-  if (node.dataset.closeTile) {
+  const closeModal = () => {
+    state.modal = null;
+    renderModal();
+  };
+
+  if (node.dataset.closable) {
     node.addEventListener('click', e => {
-      if (e.target === node || e.target.id === 'mClose') {
-        state.modal = null; renderModal();
-      }
+      if (e.target === node) closeModal();
     });
-    return;
   }
+
+  if (q('#mClose')) q('#mClose').onclick = closeModal;
+  if (q('#mCloseX')) q('#mCloseX').onclick = closeModal;
   if (q('#mLeaveBtn')) q('#mLeaveBtn').onclick = resetToHome;
   if (q('#mManageDebtBtn')) q('#mManageDebtBtn').onclick = () => { state.modal = 'manage'; renderModal(); };
   if (q('#mBankruptBtn')) q('#mBankruptBtn').onclick = () => { state.modal = null; dispatchAction({ type: 'bankrupt' }); };
@@ -2064,7 +2680,12 @@ function bindModalHandlers(node) {
   if (q('#mDeclineBtn')) q('#mDeclineBtn').onclick = () => dispatchAction({ type: 'decline-buy' });
   if (q('#mTradeAccept')) q('#mTradeAccept').onclick = () => dispatchAction({ type: 'respond-trade', accept: true });
   if (q('#mTradeReject')) q('#mTradeReject').onclick = () => dispatchAction({ type: 'respond-trade', accept: false });
-  if (q('#mClose')) q('#mClose').onclick = () => { state.modal = null; renderModal(); };
+  if (q('#mTradeCloseX')) q('#mTradeCloseX').onclick = () => dispatchAction({ type: 'respond-trade', accept: false });
+  if (q('#mCancelTrade')) q('#mCancelTrade').onclick = () => {
+    dispatchAction({ type: 'cancel-trade' });
+    state.modal = null;
+    renderModal();
+  };
 
   if (q('#mBidBtn')) q('#mBidBtn').onclick = () => {
     const val = parseInt(q('#auctionInput').value, 10);
@@ -2095,10 +2716,10 @@ function bindModalHandlers(node) {
     if (e.target.checked) state.tradeRequest.props.push(id);
     else state.tradeRequest.props = state.tradeRequest.props.filter(x => x !== id);
   });
-  if (q('#tradeOfferMoney')) q('#tradeOfferMoney').onchange = e => { state.tradeOffer.money = parseInt(e.target.value, 10) || 0; };
-  if (q('#tradeRequestMoney')) q('#tradeRequestMoney').onchange = e => { state.tradeRequest.money = parseInt(e.target.value, 10) || 0; };
-  if (q('#tradeOfferJail')) q('#tradeOfferJail').onchange = e => { state.tradeOffer.jailCards = parseInt(e.target.value, 10) || 0; };
-  if (q('#tradeRequestJail')) q('#tradeRequestJail').onchange = e => { state.tradeRequest.jailCards = parseInt(e.target.value, 10) || 0; };
+  if (q('#tradeOfferMoney')) q('#tradeOfferMoney').oninput = e => { state.tradeOffer.money = parseInt(e.target.value, 10) || 0; };
+  if (q('#tradeRequestMoney')) q('#tradeRequestMoney').oninput = e => { state.tradeRequest.money = parseInt(e.target.value, 10) || 0; };
+  if (q('#tradeOfferJail')) q('#tradeOfferJail').oninput = e => { state.tradeOffer.jailCards = parseInt(e.target.value, 10) || 0; };
+  if (q('#tradeRequestJail')) q('#tradeRequestJail').oninput = e => { state.tradeRequest.jailCards = parseInt(e.target.value, 10) || 0; };
   if (q('#mSendTrade')) q('#mSendTrade').onclick = () => {
     const offerMoney = parseInt(q('#tradeOfferMoney').value, 10) || 0;
     const requestMoney = parseInt(q('#tradeRequestMoney').value, 10) || 0;
@@ -2125,6 +2746,7 @@ function attachHomeHandlers() {
   document.getElementById('tabCreate')?.addEventListener('click', () => { state.tab='create'; render(); });
   document.getElementById('tabJoin')?.addEventListener('click', () => { state.tab='join'; render(); });
   document.getElementById('submitBtn')?.addEventListener('click', () => {
+    ensureAudio();
     const name = state.name.trim();
     if (!name) return showError('Введите имя');
     if (state.tab === 'create') startAsHost(name, state.avatar);
@@ -2169,6 +2791,9 @@ function attachGameHandlers() {
   document.getElementById('btnTrade')?.addEventListener('click', () => {
     if (state.G.pendingDebt) return showError('Сначала погасите долг');
     if (state.G.auction || state.G.pendingCard) return showError('Сейчас идёт другое действие');
+    state.tradeTargetId = null;
+    state.tradeOffer = { money: 0, props: [], jailCards: 0 };
+    state.tradeRequest = { money: 0, props: [], jailCards: 0 };
     state.modal = 'trade'; renderModal();
   });
   document.getElementById('leaveBtn')?.addEventListener('click', resetToHome);
@@ -2182,6 +2807,28 @@ function attachGameHandlers() {
   updateChatBox();
 }
 
+/* ==================== ИНИЦИАЛИЗАЦИЯ ==================== */
+function initUI() {
+  const layer = document.createElement('div');
+  layer.id = 'bannerLayer';
+  document.body.appendChild(layer);
+
+  const btn = document.createElement('button');
+  btn.id = 'soundToggle';
+  btn.className = 'sound-toggle';
+  btn.title = 'Звук вкл/выкл';
+  btn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('mono_sound', soundEnabled ? 'on' : 'off');
+    updateSoundButton();
+    if (soundEnabled) { ensureAudio(); playSound('prompt'); }
+  });
+  document.body.appendChild(btn);
+  updateSoundButton();
+  document.addEventListener('pointerdown', () => ensureAudio(), { once: true });
+}
+
+initUI();
 render();
 </script>
 </body>
