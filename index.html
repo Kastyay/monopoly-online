@@ -1,12 +1,503 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Монополия Онлайн</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Монополия Онлайн</title>
+<style>
+  :root {
+    --bg: #f5f0e1; --bg-alt: #ede3c8; --panel: #fffdf5; --text: #1a1a1a;
+    --muted: #6b6354; --green: #00703c; --green-hover: #005c30;
+    --red: #c8102e; --gold: #c8a84b; --border: #2a2a2a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  h1, h2 { font-family: Georgia, serif; margin: 0 0 12px; }
+  h1 { font-size: 30px; } h2 { font-size: 20px; }
+  .muted { color: var(--muted); }
+  .center { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 32px; max-width: 460px; width: 100%; box-shadow: 6px 6px 0 var(--border); }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
+  .field input { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 16px; font-family: inherit; }
+  .field input:focus { outline: none; border-color: var(--green); }
+  .avatars { display: flex; gap: 8px; flex-wrap: wrap; }
+  .avatar { width: 44px; height: 44px; border: 2px solid var(--border); border-radius: 8px; background: #fff; font-size: 22px; cursor: pointer; }
+  .avatar.selected { background: var(--gold); border-color: var(--green); }
+  .tabs { display: flex; gap: 8px; margin: 20px 0; }
+  .tabs button { flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-family: inherit; font-size: 14px; }
+  .tabs button.active { background: var(--gold); font-weight: 600; }
+  button.primary { width: 100%; padding: 14px; background: var(--green); color: #fff; border: 2px solid var(--border); border-radius: 8px; font-size: 16px; font-family: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 3px 0 var(--border); }
+  button.primary:disabled { opacity: .5; cursor: not-allowed; }
+  button.ghost { padding: 10px 16px; background: #fff; border: 2px solid var(--border); border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 14px; }
+  button.ghost:hover { background: var(--bg-alt); }
+  button.ghost.danger { color: var(--red); margin-top: 16px; }
+  .lobby { min-height: 100vh; padding: 24px; max-width: 1100px; margin: 0 auto; }
+  .room-code { display: flex; align-items: center; gap: 12px; background: var(--panel); padding: 12px 16px; border: 2px solid var(--border); border-radius: 8px; margin: 8px 0 20px; }
+  .room-code .code { font-family: monospace; font-size: 20px; font-weight: bold; letter-spacing: .3em; color: var(--green); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 4px 4px 0 var(--border); }
+  .players { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 8px; }
+  .players li { display: flex; align-items: center; gap: 10px; padding: 10px; border: 2px solid var(--border); border-radius: 8px; background: #fff; }
+  .players li.offline { opacity: .5; }
+  .avatar-mini { font-size: 22px; }
+  .name { flex: 1; font-weight: 600; }
+  .badge { font-size: 11px; text-transform: uppercase; padding: 3px 8px; border-radius: 12px; background: var(--bg-alt); color: var(--muted); }
+  .badge.ok { background: var(--green); color: #fff; }
+  .badge.warn { background: var(--red); color: #fff; }
+  .chat { height: 300px; overflow-y: auto; background: #fff; border: 2px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 14px; }
+  .chat-msg { margin-bottom: 8px; }
+  .chat-form { display: flex; gap: 8px; }
+  .chat-form input { flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-family: inherit; }
+  .chat-form button { width: 44px; border: 2px solid var(--border); border-radius: 8px; background: var(--gold); cursor: pointer; font-size: 18px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--red); color: #fff; padding: 12px 24px; border-radius: 8px; border: 2px solid var(--border); box-shadow: 4px 4px 0 var(--border); z-index: 100; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import { joinRoom } from 'https://esm.sh/trystero@0.21.0/mqtt';
+
+const AVATARS = ['🎩','🚗','🐕','🚢','👞','🧵','🏦','🎪'];
+const MAX_PLAYERS = 8;
+const STARTING_MONEY = 1500;
+const APP_ID = 'monopoly-online-v1';
+
+const state = {
+  screen: 'home',
+  tab: 'create',
+  name: '',
+  avatar: AVATARS[0],
+  roomCodeInput: '',
+  roomCode: null,
+  gameState: null,
+  chat: [],
+  myId: null,
+  error: null,
+};
+
+let hostCtrl = null;
+let guestCtrl = null;
+
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = '';
+  for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
+  return c;
+}
+
+function makeInitialState(hostPlayer) {
+  return {
+    phase: 'lobby', mode: 'classic',
+    players: [hostPlayer],
+    currentPlayerIndex: 0,
+    tiles: Array.from({length: 40}, () => ({owner: null, mortgaged: false, houses: 0})),
+    dice: null, turn: 0, log: [],
+  };
+}
+
+/* ==================== HOST ==================== */
+function createHost(name, avatar) {
+  const roomCode = genCode();
+  const room = joinRoom({ appId: APP_ID }, roomCode);
+  const hostId = room.selfId;
+
+  const hostPlayer = {
+    id: hostId, name, avatar,
+    money: STARTING_MONEY, position: 0, inJail: false, jailTurns: 0,
+    properties: [], isReady: true, isHost: true, connected: true,
+  };
+  state.gameState = makeInitialState(hostPlayer);
+  state.roomCode = roomCode;
+  state.myId = hostId;
+  state.screen = 'host';
+
+  const [sendMsg, getMsg] = room.makeAction('msg');
+
+  getMsg((raw, peerId) => {
+    const msg = raw;
+    if (!state.gameState) return;
+
+    if (msg.type === 'join') {
+      const existing = state.gameState.players.find(p => p.id === peerId);
+      if (existing) {
+        existing.name = (msg.name || 'Игрок').slice(0, 20);
+        existing.avatar = msg.avatar;
+        existing.connected = true;
+        sendMsg({ type: 'welcome', playerId: peerId, state: state.gameState }, peerId);
+        broadcast();
+        return;
+      }
+      if (state.gameState.players.length >= MAX_PLAYERS) {
+        sendMsg({ type: 'error', message: 'Комната заполнена' }, peerId);
+        return;
+      }
+      if (state.gameState.phase !== 'lobby') {
+        sendMsg({ type: 'error', message: 'Игра уже началась' }, peerId);
+        return;
+      }
+      state.gameState.players.push({
+        id: peerId, name: (msg.name || 'Игрок').slice(0, 20),
+        avatar: msg.avatar, money: STARTING_MONEY, position: 0,
+        inJail: false, jailTurns: 0, properties: [],
+        isReady: false, isHost: false, connected: true,
+      });
+      sendMsg({ type: 'welcome', playerId: peerId, state: state.gameState }, peerId);
+      broadcast();
+    } else if (msg.type === 'chat') {
+      const player = state.gameState.players.find(p => p.id === peerId);
+      if (!player) return;
+      const message = {
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        fromId: peerId, fromName: player.name, avatar: player.avatar,
+        text: (msg.text || '').slice(0, 300), ts: Date.now(),
+      };
+      state.chat.push(message);
+      sendMsg({ type: 'chat', message });
+      render();
+    } else if (msg.type === 'set-ready') {
+      const player = state.gameState.players.find(p => p.id === peerId);
+      if (player) { player.isReady = !!msg.ready; broadcast(); }
+    } else if (msg.type === 'start-game') {
+      if (peerId !== hostId) return;
+      state.gameState.phase = 'playing';
+      state.gameState.mode = msg.mode || 'classic';
+      broadcast();
+      state.screen = 'game';
+      render();
+    }
+  });
+
+  room.onPeerLeave((peerId) => {
+    const p = state.gameState?.players.find(x => x.id === peerId);
+    if (p) { p.connected = false; broadcast(); }
+  });
+
+  function broadcast() {
+    if (!state.gameState) return;
+    sendMsg({ type: 'state', state: state.gameState });
+    render();
+  }
+
+  hostCtrl = {
+    sendChat(text) {
+      const host = state.gameState.players.find(p => p.isHost);
+      const message = {
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        fromId: host.id, fromName: host.name, avatar: host.avatar,
+        text: text.slice(0, 300), ts: Date.now(),
+      };
+      state.chat.push(message);
+      sendMsg({ type: 'chat', message });
+      render();
+    },
+    startGame(mode) {
+      state.gameState.phase = 'playing';
+      state.gameState.mode = mode;
+      broadcast();
+      state.screen = 'game';
+      render();
+    },
+    leave() { room.leave(); hostCtrl = null; resetToHome(); },
+  };
+
+  render();
+}
+
+/* ==================== GUEST ==================== */
+function connectGuest(code, name, avatar) {
+  const room = joinRoom({ appId: APP_ID }, code.toUpperCase());
+  const myId = room.selfId;
+  const [sendMsg, getMsg] = room.makeAction('msg');
+
+  let joined = false;
+  let hostId = null;
+  const joinInterval = setInterval(tryJoin, 500);
+  const timeout = setTimeout(() => {
+    if (!joined) {
+      clearInterval(joinInterval);
+      room.leave();
+      showError('Не удалось подключиться. Проверьте код и интернет.');
+      state.screen = 'home';
+      render();
+    }
+  }, 15000);
+
+  function tryJoin() {
+    if (joined) return;
+    const peers = Object.keys(room.getPeers());
+    if (peers.length === 0) return;
+    sendMsg({ type: 'join', name, avatar });
+  }
+
+  getMsg((raw, peerId) => {
+    const msg = raw;
+    if (msg.type === 'welcome') {
+      joined = true; hostId = peerId;
+      clearInterval(joinInterval); clearTimeout(timeout);
+      state.gameState = msg.state;
+      state.myId = msg.playerId;
+      state.roomCode = code;
+      state.screen = 'guest';
+      render();
+    } else if (msg.type === 'state') {
+      if (!hostId) hostId = peerId;
+      state.gameState = msg.state;
+      if (state.gameState.phase === 'playing') state.screen = 'game';
+      render();
+    } else if (msg.type === 'chat') {
+      state.chat.push(msg.message);
+      render();
+    } else if (msg.type === 'error') {
+      showError(msg.message);
+    }
+  });
+
+  room.onPeerJoin(() => tryJoin());
+  room.onPeerLeave((peerId) => {
+    if (peerId === hostId) {
+      clearInterval(joinInterval); clearTimeout(timeout);
+      room.leave();
+      showError('Хост закрыл комнату');
+      resetToHome();
+    }
+  });
+
+  guestCtrl = {
+    sendChat(text) { if (hostId) sendMsg({ type: 'chat', text }, hostId); },
+    setReady(r) { if (hostId) sendMsg({ type: 'set-ready', ready: r }, hostId); },
+    leave() { clearInterval(joinInterval); clearTimeout(timeout); room.leave(); guestCtrl = null; resetToHome(); },
+  };
+}
+
+/* ==================== UTIL ==================== */
+function showError(text) {
+  state.error = text;
+  render();
+  setTimeout(() => { if (state.error === text) { state.error = null; render(); } }, 4000);
+}
+
+function resetToHome() {
+  state.screen = 'home';
+  state.gameState = null;
+  state.chat = [];
+  state.myId = null;
+  state.roomCode = null;
+  hostCtrl = null; guestCtrl = null;
+  render();
+}
+
+/* ==================== RENDER ==================== */
+const root = document.getElementById('root');
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render() {
+  if (state.screen === 'home') root.innerHTML = renderHome();
+  else if (state.screen === 'host') root.innerHTML = renderHostLobby();
+  else if (state.screen === 'guest') root.innerHTML = renderGuestLobby();
+  else if (state.screen === 'game') root.innerHTML = renderGame();
+  attachHandlers();
+  const chatBox = document.querySelector('.chat');
+  if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+  if (state.error) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = state.error;
+    document.body.appendChild(t);
+  }
+}
+
+function renderHome() {
+  const initialRoom = new URLSearchParams(location.search).get('room') || '';
+  return `
+    <div class="center">
+      <div class="card">
+        <h1>🎩 Монополия Онлайн</h1>
+        <p class="muted">P2P-игра. Один создаёт комнату, остальные подключаются.</p>
+        <div class="field">
+          <label>Ваше имя</label>
+          <input id="nameInput" value="${esc(state.name)}" placeholder="Например, Аня" maxlength="20">
+        </div>
+        <div class="field">
+          <label>Фишка</label>
+          <div class="avatars">
+            ${AVATARS.map(a => `<button type="button" class="avatar ${state.avatar === a ? 'selected' : ''}" data-avatar="${a}">${a}</button>`).join('')}
+          </div>
+        </div>
+        <div class="tabs">
+          <button id="tabCreate" class="${state.tab === 'create' ? 'active' : ''}">Создать комнату</button>
+          <button id="tabJoin" class="${state.tab === 'join' ? 'active' : ''}">Присоединиться</button>
+        </div>
+        ${state.tab === 'join' ? `
+          <div class="field">
+            <label>Код комнаты</label>
+            <input id="codeInput" value="${esc(state.roomCodeInput || initialRoom)}" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em;font-size:18px">
+          </div>` : ''}
+        <button class="primary" id="submitBtn">${state.tab === 'create' ? 'Создать комнату' : 'Войти'}</button>
+      </div>
+    </div>`;
+}
+
+function renderHostLobby() {
+  const gs = state.gameState;
+  const code = state.roomCode;
+  const shareUrl = `${location.origin}${location.pathname}?room=${code}`;
+  return `
+    <div class="lobby">
+      <h1>Лобби</h1>
+      <div class="room-code">
+        <span class="muted">Код:</span>
+        <span class="code">${code}</span>
+        <button class="ghost" id="copyLink">Скопировать ссылку</button>
+      </div>
+      <div class="cols">
+        <section class="panel">
+          <h2>Игроки (${gs.players.length})</h2>
+          <ul class="players">
+            ${gs.players.map(p => `
+              <li class="${p.connected ? '' : 'offline'}">
+                <span class="avatar-mini">${p.avatar}</span>
+                <span class="name">${esc(p.name)}</span>
+                ${p.isHost ? '<span class="badge">хост</span>' :
+                  `<span class="badge ${p.isReady ? 'ok' : ''}">${p.isReady ? 'готов' : 'ждёт'}</span>`}
+                ${p.connected ? '' : '<span class="badge warn">отключён</span>'}
+              </li>`).join('')}
+          </ul>
+          <button class="primary" id="startBtn" ${gs.players.length < 1 ? 'disabled' : ''}>Начать игру</button>
+        </section>
+        ${renderChatPanel()}
+      </div>
+      <button class="ghost danger" id="leaveBtn">Закрыть комнату</button>
+    </div>`;
+}
+
+function renderGuestLobby() {
+  const gs = state.gameState;
+  const me = gs.players.find(p => p.id === state.myId);
+  return `
+    <div class="lobby">
+      <h1>Лобби</h1>
+      <p class="muted">Ожидание хоста…</p>
+      <div class="cols">
+        <section class="panel">
+          <h2>Игроки (${gs.players.length})</h2>
+          <ul class="players">
+            ${gs.players.map(p => `
+              <li class="${p.connected ? '' : 'offline'}">
+                <span class="avatar-mini">${p.avatar}</span>
+                <span class="name">${esc(p.name)}</span>
+                ${p.isHost ? '<span class="badge">хост</span>' :
+                  `<span class="badge ${p.isReady ? 'ok' : ''}">${p.isReady ? 'готов' : 'ждёт'}</span>`}
+              </li>`).join('')}
+          </ul>
+          ${me ? `<button class="${me.isReady ? 'ghost' : 'primary'}" id="readyBtn">${me.isReady ? 'Отменить готовность' : 'Я готов'}</button>` : ''}
+        </section>
+        ${renderChatPanel()}
+      </div>
+      <button class="ghost danger" id="leaveBtn">Выйти</button>
+    </div>`;
+}
+
+function renderChatPanel() {
+  return `
+    <section class="panel">
+      <h2>Чат</h2>
+      <div class="chat">
+        ${state.chat.map(m => `<div class="chat-msg"><span class="avatar-mini">${m.avatar}</span> <b>${esc(m.fromName)}:</b> ${esc(m.text)}</div>`).join('')}
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" placeholder="Сообщение...">
+        <button type="submit">→</button>
+      </form>
+    </section>`;
+}
+
+function renderGame() {
+  return `
+    <div class="center">
+      <div class="card">
+        <h1>Игра началась</h1>
+        <p class="muted">Игровое поле — Этап 2.</p>
+        <button class="ghost" id="leaveBtn">Выйти</button>
+      </div>
+    </div>`;
+}
+
+/* ==================== EVENTS ==================== */
+function attachHandlers() {
+  const nameInput = document.getElementById('nameInput');
+  if (nameInput) nameInput.addEventListener('input', e => { state.name = e.target.value; });
+
+  const codeInput = document.getElementById('codeInput');
+  if (codeInput) codeInput.addEventListener('input', e => { state.roomCodeInput = e.target.value.toUpperCase(); });
+
+  document.querySelectorAll('[data-avatar]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.avatar = b.dataset.avatar;
+      render();
+    });
+  });
+
+  const tabCreate = document.getElementById('tabCreate');
+  if (tabCreate) tabCreate.addEventListener('click', () => { state.tab = 'create'; render(); });
+  const tabJoin = document.getElementById('tabJoin');
+  if (tabJoin) tabJoin.addEventListener('click', () => { state.tab = 'join'; render(); });
+
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) submitBtn.addEventListener('click', () => {
+    const name = state.name.trim();
+    if (!name) { showError('Введите имя'); return; }
+    if (state.tab === 'create') {
+      createHost(name, state.avatar);
+    } else {
+      const code = (state.roomCodeInput || '').trim().toUpperCase();
+      if (code.length < 4) { showError('Введите код комнаты'); return; }
+      connectGuest(code, name, state.avatar);
+    }
+  });
+
+  const copyLink = document.getElementById('copyLink');
+  if (copyLink) copyLink.addEventListener('click', () => {
+    const url = `${location.origin}${location.pathname}?room=${state.roomCode}`;
+    navigator.clipboard.writeText(url);
+    copyLink.textContent = 'Скопировано!';
+    setTimeout(() => { copyLink.textContent = 'Скопировать ссылку'; }, 2000);
+  });
+
+  const startBtn = document.getElementById('startBtn');
+  if (startBtn) startBtn.addEventListener('click', () => hostCtrl?.startGame('classic'));
+
+  const readyBtn = document.getElementById('readyBtn');
+  if (readyBtn) readyBtn.addEventListener('click', () => {
+    const me = state.gameState.players.find(p => p.id === state.myId);
+    guestCtrl?.setReady(!me.isReady);
+  });
+
+  const leaveBtn = document.getElementById('leaveBtn');
+  if (leaveBtn) leaveBtn.addEventListener('click', () => {
+    hostCtrl?.leave();
+    guestCtrl?.leave();
+    resetToHome();
+  });
+
+  const chatForm = document.getElementById('chatForm');
+  if (chatForm) chatForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = document.getElementById('chatInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    if (state.screen === 'host') hostCtrl?.sendChat(text);
+    else guestCtrl?.sendChat(text);
+    inp.value = '';
+  });
+}
+
+render();
+</script>
+</body>
 </html>
